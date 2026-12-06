@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Providers } from "@/components/providers";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -9,7 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
         <span className="font-bold text-lg text-white">InternRadar</span>
       </Link>
-      {children}
+      <Providers>{children}</Providers>
     </div>
   );
 }

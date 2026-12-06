@@ -73,6 +73,10 @@ GREENHOUSE_BOARD_TOKENS: list[str] = [
 ]
 
 
+def board_feed_url(board: str) -> str:
+    return f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs"
+
+
 class GreenhouseConnector(BaseConnector):
     """Retrieve internships from public Greenhouse job board APIs."""
 
@@ -94,7 +98,7 @@ class GreenhouseConnector(BaseConnector):
             try:
                 response = await asyncio.wait_for(
                     client.get(
-                        f"https://boards-api.greenhouse.io/v1/boards/{token}/jobs",
+                        board_feed_url(token),
                         params={"content": "true"},
                     ),
                     timeout=15.0

@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: "InternRadar — Discover Internships Before Everyone Else",
+  title: "InternRadar — Discover internships",
   description:
-    "Track internships from startups, ATS platforms, research labs and top organizations across India.",
-  keywords: ["internship", "India", "jobs", "ATS", "search", "opportunities"],
+    "Browse internships in India and abroad from official employer job boards.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className="font-sans antialiased">
-        <Providers>{children}</Providers>
+        {children}
       </body>
     </html>
   );

@@ -1,0 +1,105 @@
+[
+  {
+    "id": "cern-summer-student",
+    "title": "CERN Summer Student Programme",
+    "type": "Research program",
+    "organizer": "CERN",
+    "summary": "Work with a scientific, engineering or computing team at CERN in Geneva.",
+    "rounds": [{
+      "id": "2027",
+      "label": "2027 round",
+      "status": "open",
+      "officialUrl": "https://careers.cern/jobs/cern-summer-student-programme-2026-member-and-non-member-state/",
+      "eligibilityUrl": "https://careers.cern/jobs/cern-summer-student-programme-2026-member-and-non-member-state/",
+      "eligibility": "Bachelor’s and master’s students in a relevant field who will have completed at least six semesters and stay enrolled during the program. The call covers CERN member and non-member states.",
+      "applicationUrl": "https://jobs.smartrecruiters.com/oneclick-ui/company/CERN/publication/17fedbe8-c355-4ece-a8a1-866352de5a40?dcr_ci=CERN",
+      "deadline": "2027-01-21T23:59:00+01:00",
+      "deadlineZone": "Europe/Zurich",
+      "lastCheckedAt": "2026-12-06T13:39:00Z"
+    }]
+  },
+  {
+    "id": "kyoto-amgen-scholars",
+    "title": "Kyoto University Amgen Scholars Program",
+    "type": "Research program",
+    "organizer": "Kyoto University",
+    "summary": "Conduct laboratory research at Kyoto University and participate in the Amgen Scholars Asia Symposium.",
+    "rounds": [{
+      "id": "2027",
+      "label": "2027 round",
+      "status": "open",
+      "officialUrl": "https://www.kyoto-u.ac.jp/en/news/2026-11-02",
+      "eligibilityUrl": "https://www.kugd.k.kyoto-u.ac.jp/en/amgenscholars",
+      "eligibility": "Science undergraduates enrolled at eligible institutions in Asia. Kyoto University lists India among the eligible countries. Check the organizer’s requirements for year of study and academic standing.",
+      "applicationUrl": "https://internationalstudent.opir.kyoto-u.ac.jp/",
+      "opensAt": "2026-11-01T15:00:00+09:00",
+      "deadline": "2027-02-01T15:00:00+09:00",
+      "deadlineZone": "Asia/Tokyo",
+      "lastCheckedAt": "2026-12-06T13:39:00Z"
+    }]
+  },
+  {
+    "id": "google-summer-of-code",
+    "title": "Google Summer of Code",
+    "type": "Open-source program",
+    "organizer": "Google",
+    "summary": "Contribute to an open-source project remotely with guidance from a mentoring organization.",
+    "rounds": [{
+      "id": "2027",
+      "label": "2027 contributor round",
+      "status": "upcoming",
+      "officialUrl": "https://developers.google.com/open-source/gsoc/timeline?hl=es",
+      "eligibilityUrl": "https://developers.google.com/open-source/gsoc/faq#eligibility",
+      "eligibility": "Students and open-source beginners can review Google’s age, residency and prior participation rules.",
+      "opensAt": "2027-03-15T18:00:00Z",
+      "deadline": "2027-03-30T18:00:00Z",
+      "deadlineZone": "UTC",
+      "lastCheckedAt": "2026-12-06T13:39:00Z"
+    }, {
+      "id": "2026",
+      "label": "2026 contributor round",
+      "status": "closed",
+      "officialUrl": "https://summerofcode.withgoogle.com/programs/2026",
+      "eligibilityUrl": "https://developers.google.com/open-source/gsoc/faq#eligibility",
+      "eligibility": "See Google’s contributor requirements for age, residency and prior participation.",
+      "deadline": "2026-03-31T18:00:00Z",
+      "deadlineZone": "UTC",
+      "lastCheckedAt": "2026-12-06T13:39:00Z"
+    }]
+  },
+  {
+    "id": "science-academies-summer-fellowship",
+    "title": "Science Academies Summer Research Fellowship",
+    "type": "Fellowship",
+    "organizer": "Indian Academy of Sciences, INSA and NASI",
+    "summary": "A two-month research fellowship with scientists associated with India’s three national science academies.",
+    "rounds": [{
+      "id": "2027",
+      "label": "2027 round",
+      "status": "closed",
+      "officialUrl": "https://webjapps.ias.ac.in/fellowship2027/index.html",
+      "eligibilityUrl": "https://webjapps.ias.ac.in/fellowship2027/index.html",
+      "eligibility": "The call invited eligible students and teachers studying or teaching at recognized institutions in India.",
+      "deadline": "2026-11-30",
+      "lastCheckedAt": "2026-12-06T13:39:00Z"
+    }]
+  },
+  {
+    "id": "outreachy",
+    "title": "Outreachy",
+    "type": "Internship program",
+    "organizer": "Outreachy",
+    "summary": "A paid remote internship in open source with eligibility and availability rules for each cohort.",
+    "rounds": [{
+      "id": "december-2026",
+      "label": "December 2026 cohort",
+      "status": "closed",
+      "officialUrl": "https://www.outreachy.org/docs/applicant/#outreachy-yearly-schedule",
+      "eligibilityUrl": "https://www.outreachy.org/docs/applicant/#eligibility",
+      "eligibility": "Check cohort rules before applying. The organizer states that students in India can apply to the May–August cohort, subject to its other requirements.",
+      "deadline": "2026-08-31T16:00:00Z",
+      "deadlineZone": "UTC",
+      "lastCheckedAt": "2026-12-06T13:39:00Z"
+    }]
+  }
+]

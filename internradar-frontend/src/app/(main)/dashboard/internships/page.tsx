@@ -4,21 +4,24 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, SlidersHorizontal, X, Loader2, Briefcase, Zap, Sparkles, Bell, Check } from "lucide-react";
+import { Search, SlidersHorizontal, X, Loader2, Briefcase, Zap, Sparkles, Bell, Check, Terminal, ExternalLink } from "lucide-react";
 import { subDays } from "date-fns";
 import { useSession } from "next-auth/react";
 import { internshipsApi, usersApi } from "@/lib/api";
 import { InternshipCard } from "@/components/internships/InternshipCard";
 import { FilterSidebar } from "@/components/internships/FilterSidebar";
+import { cn } from "@/lib/utils";
 
 import type { Filters } from "@/components/internships/FilterSidebar";
+import type { Internship } from "@/types";
+
 const DEFAULT_FILTERS: Filters = { category: "", source: "", remote: null, period: "all" };
 
 function InternshipCardSkeleton() {
   return (
     <div className="bg-[#0a080f]/40 border border-white/5 rounded-2xl p-5 glass h-[260px] relative overflow-hidden shimmer-shimmer">
       <div className="flex items-start justify-between mb-4">
-        <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/5" />
+        <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/5" />
         <div className="w-20 h-5 rounded-full bg-white/5" />
       </div>
       <div className="h-4 w-24 bg-white/5 rounded mb-2" />
@@ -40,6 +43,7 @@ export default function InternshipsPage() {
     category: searchParams.get("category") || "",
   });
   const [quickFilter, setQuickFilter] = useState("all");
+  const [selectedJob, setSelectedJob] = useState<Internship | null>(null);
 
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [saveName, setSaveName] = useState("");
@@ -147,15 +151,15 @@ export default function InternshipsPage() {
   const hasActiveFilters = filters.category || filters.source || filters.remote !== null || filters.period !== "all";
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto relative">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-300 text-xs font-semibold mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-orange-400" /> Catalog Feed
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-electric-blue/10 border border-electric-blue/20 text-electric-blue text-xs font-semibold mb-2">
+            <Sparkles className="w-3.5 h-3.5 text-electric-blue" /> Catalog Feed
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white mb-0.5">Explore Internships</h1>
-          <p className="text-muted-foreground text-xs font-semibold">
+          <p className="text-on-surface-variant text-xs font-semibold">
             {filteredInternships.length > 0
               ? `${quickFilter === "all" ? totalOpportunities : filteredInternships.length} active opportunities found`
               : isLoading
@@ -168,19 +172,19 @@ export default function InternshipsPage() {
       {/* Search & Filter Bar */}
       <form onSubmit={handleSearch} className="flex gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-orange-500/60" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-electric-blue/60" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by role name, employer keyword, or tech stack..."
-            className="w-full pl-11 pr-10 py-3 bg-[#0a080f]/60 border border-white/5 rounded-xl text-xs placeholder:text-muted-foreground/60 text-white focus:outline-none focus:border-orange-500/40 glass"
+            className="w-full pl-11 pr-10 py-3 bg-[#0a0f34]/60 border border-border-glass rounded-xl text-xs placeholder:text-on-surface-variant/40 text-white focus:outline-none focus:border-electric-blue/40 glass"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-white"
             >
               <X className="w-4 h-4" />
             </button>
@@ -188,7 +192,7 @@ export default function InternshipsPage() {
         </div>
         <button
           type="submit"
-          className="px-5 py-3 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-orange-500/20 transition-all focus:outline-none"
+          className="px-5 py-3 bg-gradient-to-r from-electric-blue to-soft-violet hover:from-blue-600 hover:to-violet-600 text-white rounded-xl text-xs font-bold shadow-lg shadow-electric-blue/20 transition-all focus:outline-none"
         >
           Search Database
         </button>
@@ -197,17 +201,17 @@ export default function InternshipsPage() {
           onClick={() => setShowFilters(!showFilters)}
           className={`px-3.5 py-3 rounded-xl text-xs font-bold border transition-all focus:outline-none ${
             hasActiveFilters || showFilters
-              ? "bg-orange-600/10 border-orange-500/30 text-orange-400"
-              : "bg-[#0a080f]/60 border-white/5 text-muted-foreground hover:text-white"
+              ? "bg-[#006eff]/10 border-electric-blue/30 text-electric-blue"
+              : "bg-[#0a0f34]/60 border-border-glass text-on-surface-variant hover:text-white"
           }`}
         >
           <SlidersHorizontal className="w-4 h-4" />
         </button>
       </form>
 
-      {/* Save Search Button / Form */}
+      {/* Save Search Alert Panel */}
       {session?.accessToken && (hasActiveFilters || query) && (
-        <div className="bg-[#0a080f]/40 border border-white/5 rounded-2xl p-4 glass">
+        <div className="bg-surface-container/20 border border-border-glass rounded-2xl p-4 glass relative z-20">
           {!showSaveDialog ? (
             <button
               type="button"
@@ -215,7 +219,7 @@ export default function InternshipsPage() {
                 setShowSaveDialog(true);
                 setSaveName(query ? `Alerts for "${query}"` : "My Custom Alert");
               }}
-              className="inline-flex items-center gap-2 text-xs font-bold text-orange-400 hover:text-orange-300 transition-colors focus:outline-none"
+              className="inline-flex items-center gap-2 text-xs font-bold text-electric-blue hover:text-white transition-colors focus:outline-none"
             >
               <Bell className="w-4 h-4" /> Save this search query & configure email alerts
             </button>
@@ -246,22 +250,22 @@ export default function InternshipsPage() {
               className="flex flex-col sm:flex-row items-end sm:items-center gap-3 w-full"
             >
               <div className="flex-1 w-full">
-                <label className="block text-[9px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5">Search Alert Title</label>
+                <label className="block text-[9px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 font-label-mono">Search Alert Title</label>
                 <input
                   type="text"
                   required
                   value={saveName}
                   onChange={(e) => setSaveName(e.target.value)}
                   placeholder="e.g. Software engineering remote alerts"
-                  className="w-full px-3.5 py-2.5 bg-[#050308]/60 border border-white/5 rounded-xl text-xs text-white focus:outline-none focus:border-orange-500/40"
+                  className="w-full px-3.5 py-2.5 bg-[#0a0f34]/60 border border-border-glass rounded-xl text-xs text-white focus:outline-none focus:border-electric-blue/40"
                 />
               </div>
               <div className="w-full sm:w-auto">
-                <label className="block text-[9px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5">Alert Frequency</label>
+                <label className="block text-[9px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 font-label-mono">Alert Frequency</label>
                 <select
                   value={frequency}
                   onChange={(e) => setFrequency(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-[#050308]/60 border border-white/5 rounded-xl text-xs text-white focus:outline-none focus:border-orange-500/40"
+                  className="w-full px-3 py-2.5 bg-[#0a0f34]/60 border border-border-glass rounded-xl text-xs text-white focus:outline-none focus:border-electric-blue/40 font-semibold"
                 >
                   <option value="instant">Instant Notification</option>
                   <option value="daily">Daily Summary</option>
@@ -272,14 +276,14 @@ export default function InternshipsPage() {
                 <button
                   type="button"
                   onClick={() => setShowSaveDialog(false)}
-                  className="px-4 py-2.5 border border-white/5 text-muted-foreground hover:text-white rounded-xl text-xs font-semibold focus:outline-none"
+                  className="px-4 py-2.5 border border-border-glass text-on-surface-variant hover:text-white rounded-xl text-xs font-semibold focus:outline-none"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingSearch || saveSuccess}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white rounded-xl text-xs font-bold transition-all shadow-lg focus:outline-none"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-electric-blue to-soft-violet hover:from-blue-600 hover:to-violet-600 text-white rounded-xl text-xs font-bold transition-all shadow-lg focus:outline-none"
                 >
                   {isSavingSearch ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -312,8 +316,8 @@ export default function InternshipsPage() {
             onClick={() => setQuickFilter(tab.id)}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all focus:outline-none ${
               quickFilter === tab.id
-                ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-500/10"
-                : "bg-[#0a080f]/60 border border-white/5 text-muted-foreground hover:text-white"
+                ? "bg-gradient-to-r from-electric-blue to-soft-violet text-white shadow-md shadow-electric-blue/15"
+                : "bg-[#0a0f34]/60 border border-border-glass text-on-surface-variant hover:text-white"
             }`}
           >
             {tab.label}
@@ -321,7 +325,7 @@ export default function InternshipsPage() {
         ))}
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-6 items-start">
+      <div className="flex flex-col lg:flex-row gap-6 items-start relative">
         {/* Filter Sidebar container */}
         <AnimatePresence>
           {showFilters && (
@@ -330,7 +334,7 @@ export default function InternshipsPage() {
               animate={{ opacity: 1, x: 0, width: 230 }}
               exit={{ opacity: 0, x: -15, width: 0 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
-              className="shrink-0 bg-[#0a080f]/40 border border-white/5 rounded-2xl p-5 glass w-full lg:w-[230px] sticky top-20 overflow-hidden"
+              className="shrink-0 bg-surface-container/20 border border-border-glass rounded-2xl p-5 glass w-full lg:w-[230px] sticky top-20 overflow-hidden"
             >
               <FilterSidebar filters={filters} onChange={setFilters} onReset={resetFilters} />
             </motion.div>
@@ -338,7 +342,7 @@ export default function InternshipsPage() {
         </AnimatePresence>
 
         {/* Results Catalog */}
-        <div className="flex-1 min-w-0 w-full">
+        <div className="flex-1 min-w-0 w-full z-10">
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {[...Array(6)].map((_, i) => (
@@ -346,16 +350,16 @@ export default function InternshipsPage() {
               ))}
             </div>
           ) : !internships?.length ? (
-            <div className="flex flex-col items-center justify-center py-20 text-muted-foreground bg-[#0a080f]/40 border border-white/5 rounded-2xl glass text-center">
-              <Briefcase className="w-12 h-12 mb-4 opacity-20 text-orange-450 animate-pulse" />
-              <h3 className="text-white font-bold text-sm mb-1">No Opportunities Found</h3>
-              <p className="text-xs text-muted-foreground max-w-xs mb-6">
+            <div className="flex flex-col items-center justify-center py-20 text-on-surface-variant bg-surface-container/20 border border-border-glass rounded-2xl glass text-center">
+              <Briefcase className="w-12 h-12 mb-4 opacity-20 text-electric-blue animate-pulse" />
+              <h3 className="text-white font-bold text-sm mb-1 font-headline-md">No Opportunities Found</h3>
+              <p className="text-xs text-on-surface-variant max-w-xs mb-6 font-semibold leading-relaxed">
                 We couldn&apos;t locate any listings matching your queries. Adjust filters to search broader scopes.
               </p>
               {(hasActiveFilters || query) && (
                 <button
                   onClick={resetFilters}
-                  className="bg-orange-600/10 border border-orange-500/20 text-orange-400 font-bold text-xs px-5 py-2.5 rounded-xl hover:bg-orange-500/20 transition-all focus:outline-none"
+                  className="bg-electric-blue/10 border border-electric-blue/20 text-electric-blue font-bold text-xs px-5 py-2.5 rounded-xl hover:bg-electric-blue/25 transition-all focus:outline-none font-label-mono uppercase tracking-wider"
                 >
                   Clear Filters & Search Query
                 </button>
@@ -374,7 +378,10 @@ export default function InternshipsPage() {
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.25, delay: Math.min(0.015 * i, 0.2) }}
                     >
-                      <InternshipCard internship={internship} />
+                      <InternshipCard 
+                        internship={internship} 
+                        onPreviewClick={() => setSelectedJob(internship)}
+                      />
                     </motion.div>
                   ))}
                 </AnimatePresence>
@@ -385,7 +392,7 @@ export default function InternshipsPage() {
                   <button
                     onClick={() => fetchNextPage()}
                     disabled={isFetchingNextPage}
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-orange-500/20 transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-electric-blue to-soft-violet hover:from-blue-600 hover:to-violet-600 text-white rounded-xl text-xs font-bold shadow-lg shadow-electric-blue/15 transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none"
                   >
                     {isFetchingNextPage ? (
                       <>
@@ -403,6 +410,120 @@ export default function InternshipsPage() {
           )}
         </div>
       </div>
+
+      {/* Backdrop overlay for detail preview panel */}
+      {selectedJob && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity duration-300"
+          onClick={() => setSelectedJob(null)}
+        />
+      )}
+
+      {/* Side Preview Panel Drawer */}
+      <div 
+        className={cn(
+          "fixed top-0 right-0 h-full w-full md:w-[450px] bg-[#171c41]/95 backdrop-blur-3xl z-[60] border-l border-border-glass shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col",
+          selectedJob ? "translate-x-0" : "translate-x-full"
+        )}
+      >
+        {selectedJob && (
+          <div className="flex flex-col h-full text-on-surface">
+            <div className="p-6 border-b border-border-glass flex items-center justify-between">
+              <h2 className="font-headline-md text-base font-bold text-white uppercase tracking-wider font-label-mono">Internship Details</h2>
+              <button 
+                onClick={() => setSelectedJob(null)}
+                className="text-on-surface-variant hover:text-white transition-colors focus:outline-none p-1 rounded-lg hover:bg-white/5"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            
+            <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-8 custom-scrollbar">
+              <div className="flex items-center gap-5">
+                <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center p-3 shadow-xl border border-white/10 shrink-0 overflow-hidden">
+                  <img 
+                    src={selectedJob.company_logo || `https://logo.clearbit.com/${selectedJob.company.toLowerCase().replace(/[^a-z0-9]/g, "")}.com`} 
+                    alt="" 
+                    className="w-full h-full object-contain"
+                    onError={(e) => {
+                      const parent = (e.target as HTMLElement).parentElement;
+                      if (parent) {
+                        parent.innerHTML = `<span class="text-xl font-black text-electric-blue">${selectedJob.company[0]?.toUpperCase() || "I"}</span>`;
+                        parent.className = "w-20 h-20 rounded-2xl bg-electric-blue/10 border border-electric-blue/20 flex items-center justify-center shrink-0 shadow-inner";
+                      }
+                    }}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <h1 className="font-headline-lg text-lg text-white leading-tight font-bold">{selectedJob.title}</h1>
+                  <p className="text-electric-blue font-label-mono text-xs uppercase tracking-wider font-bold mt-1.5">{selectedJob.company}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-surface-container/60 px-4 py-3 rounded-xl border border-border-glass text-center">
+                  <p className="text-[10px] font-label-mono text-on-surface-variant/70 uppercase tracking-widest font-bold mb-1">Salary Range</p>
+                  <p className="text-xs font-extrabold text-white">{selectedJob.stipend || selectedJob.salary || "Undisclosed"}</p>
+                </div>
+                <div className="bg-surface-container/60 px-4 py-3 rounded-xl border border-border-glass text-center">
+                  <p className="text-[10px] font-label-mono text-on-surface-variant/70 uppercase tracking-widest font-bold mb-1">Duration</p>
+                  <p className="text-xs font-extrabold text-white">{selectedJob.duration || "12 Weeks / Co-op"}</p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Terminal className="text-electric-blue w-4 h-4" />
+                  <h3 className="font-label-mono text-[10px] text-on-surface-variant uppercase tracking-widest font-bold">About the Role</h3>
+                </div>
+                <p className="text-xs text-on-surface-variant leading-relaxed font-semibold">
+                  Join the {selectedJob.category || "Core Engineering"} team to build next-generation tech solutions. You will work directly with Senior Engineers on high-load infrastructure, scalable services, and responsive design systems.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Zap className="text-soft-violet w-4 h-4" />
+                  <h3 className="font-label-mono text-[10px] text-on-surface-variant uppercase tracking-widest font-bold">Requirements</h3>
+                </div>
+                <ul className="text-xs text-on-surface-variant leading-relaxed space-y-2.5 font-semibold">
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-4.5 h-4.5 rounded-full bg-electric-blue/15 border border-electric-blue/20 flex items-center justify-center p-0.5 shrink-0 mt-0.5">
+                      <Check className="w-2.5 h-2.5 text-electric-blue stroke-[3px]" />
+                    </span>
+                    <span>Currently pursuing BS/MS in Computer Science or related engineering field</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-4.5 h-4.5 rounded-full bg-electric-blue/15 border border-electric-blue/20 flex items-center justify-center p-0.5 shrink-0 mt-0.5">
+                      <Check className="w-2.5 h-2.5 text-electric-blue stroke-[3px]" />
+                    </span>
+                    <span>Strong proficiency in languages like Go, Rust, Python, or TypeScript</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-4.5 h-4.5 rounded-full bg-electric-blue/15 border border-electric-blue/20 flex items-center justify-center p-0.5 shrink-0 mt-0.5">
+                      <Check className="w-2.5 h-2.5 text-electric-blue stroke-[3px]" />
+                    </span>
+                    <span>Basic knowledge of cloud environments, databases, and microservices architecture</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="p-6 border-t border-border-glass bg-surface-container/30 flex gap-4">
+              <a 
+                href={selectedJob.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 py-3 bg-electric-blue hover:bg-blue-600 text-background rounded-xl font-label-mono text-xs font-bold text-center transition-all shadow-md shadow-electric-blue/20 hover:shadow-electric-blue/40 active:scale-[0.98] flex items-center justify-center gap-1.5"
+              >
+                <span>Apply Now</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+
     </div>
   );
 }

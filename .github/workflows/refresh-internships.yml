@@ -1,0 +1,56 @@
+name: Refresh public internships
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "25 1 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: internradar-public-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.event_name == 'workflow_dispatch' || vars.INTERNRADAR_DAILY_REFRESH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: internradar-backend/requirements.txt
+      - run: python -m pip install -r requirements.txt
+        working-directory: internradar-backend
+      - uses: actions/cache/restore@v4
+        with:
+          path: internradar-frontend/data/internships.json
+          key: public-internships-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: public-internships-v1-
+      - name: Refresh and validate snapshot
+        working-directory: internradar-backend
+        run: |
+          python -m app.services.public_snapshot
+          python -m app.services.public_snapshot --check
+      - name: Reject platform-restricted data in the artifact
+        run: |
+          if grep -qi himalayas internradar-frontend/data/internships.json; then
+            echo "platform-restricted data must never enter the public snapshot" >&2
+            exit 1
+          fi
+      - uses: actions/cache/save@v4
+        with:
+          path: internradar-frontend/data/internships.json
+          key: public-internships-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: internradar-public-snapshot
+          path: internradar-frontend/data/internships.json
+          if-no-files-found: error
+          retention-days: 7

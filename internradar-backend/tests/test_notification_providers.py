@@ -23,7 +23,7 @@ def make_internship() -> InternshipInDB:
 
 @pytest.mark.asyncio
 async def test_telegram_provider_skips_when_unconfigured() -> None:
-    await TelegramProvider(None, None).send(make_internship())
+    await TelegramProvider(None).send(None, make_internship())
 
 
 @pytest.mark.asyncio

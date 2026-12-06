@@ -46,6 +46,9 @@ export interface User {
   name: string;
   preferences: UserPreferences;
   created_at?: string;
+  telegram_connected?: boolean;
+  telegram_username?: string | null;
+  telegram_notifications?: boolean;
 }
 
 export interface ConnectorPerformance {

@@ -78,6 +78,14 @@ def build_internship(location: str = "Bangalore, India") -> InternshipCreate:
     )
 
 
+@pytest.fixture(autouse=True)
+def mock_application_check(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def validate(url: str, title: str) -> tuple[bool, str, str, str]:
+        return True, url, url, url
+
+    monkeypatch.setattr("app.utils.validation.validate_job_url", validate)
+
+
 @pytest.mark.asyncio
 async def test_insert_if_new_inserts_once() -> None:
     collection = FakeCollection()

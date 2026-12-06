@@ -1,0 +1,66 @@
+[
+  {
+    "provider": "greenhouse",
+    "board": "figma",
+    "employer": "Figma",
+    "careers_url": "https://www.figma.com/careers/",
+    "board_url": "https://boards.greenhouse.io/figma",
+    "cadence_hours": 24
+  },
+  {
+    "provider": "lever",
+    "board": "paytm",
+    "employer": "Paytm",
+    "careers_url": "https://paytm.com/careers/",
+    "board_url": "https://jobs.lever.co/paytm",
+    "cadence_hours": 24
+  },
+  {
+    "provider": "ashby",
+    "board": "ramp",
+    "employer": "Ramp",
+    "careers_url": "https://ramp.com/careers",
+    "board_url": "https://jobs.ashbyhq.com/ramp",
+    "cadence_hours": 24
+  },
+  {
+    "provider": "greenhouse",
+    "board": "robinhood",
+    "employer": "Robinhood",
+    "careers_url": "https://careers.robinhood.com/",
+    "board_url": "https://boards.greenhouse.io/robinhood",
+    "cadence_hours": 24
+  },
+  {
+    "provider": "ashby",
+    "board": "notion",
+    "employer": "Notion",
+    "careers_url": "https://www.notion.so/careers",
+    "board_url": "https://jobs.ashbyhq.com/notion",
+    "cadence_hours": 24
+  },
+  {
+    "provider": "greenhouse",
+    "board": "enterpret",
+    "employer": "Enterpret",
+    "careers_url": "https://www.enterpret.com/careers",
+    "board_url": "https://job-boards.greenhouse.io/enterpret",
+    "cadence_hours": 24
+  },
+  {
+    "provider": "greenhouse",
+    "board": "hackerrank",
+    "employer": "HackerRank",
+    "careers_url": "https://www.hackerrank.com/careers/home",
+    "board_url": "https://job-boards.greenhouse.io/hackerrank",
+    "cadence_hours": 24
+  },
+  {
+    "provider": "lever",
+    "board": "Wayground",
+    "employer": "Wayground",
+    "careers_url": "https://wayground.com/home/careers",
+    "board_url": "https://jobs.lever.co/Wayground",
+    "cadence_hours": 24
+  }
+]

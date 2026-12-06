@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 from typing import Any
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -12,7 +13,7 @@ from app.scheduler.scheduler import InternshipScheduler
 class FakeSettings:
     scraper_interval_minutes = 30
     bot_token = None
-    chat_id = None
+    telegram_webhook_url = None
     smtp_host = None
     smtp_port = 587
     smtp_username = None
@@ -77,6 +78,18 @@ class FakeCollection:
 
     def find(self, query: dict | None = None) -> AsyncIterator:
         raise NotImplementedError
+
+
+@pytest.fixture(autouse=True)
+def mock_application_check(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def validate(url: str, title: str) -> tuple[bool, str, str, str]:
+        return True, url, url, url
+
+    monkeypatch.setattr("app.utils.validation.validate_job_url", validate)
+    monkeypatch.setattr(
+        "app.notifications.notification_engine.NotificationEngine.send_new_internship_alert",
+        AsyncMock(),
+    )
 
 
 @pytest.mark.asyncio

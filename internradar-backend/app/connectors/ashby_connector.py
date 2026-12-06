@@ -66,6 +66,10 @@ ASHBY_ORGANIZATION_SLUGS: list[str] = [
 ]
 
 
+def board_feed_url(board: str) -> str:
+    return f"https://api.ashbyhq.com/posting-api/job-board/{board}"
+
+
 class AshbyConnector(BaseConnector):
     """Retrieve internships from public Ashby job boards."""
 
@@ -86,7 +90,7 @@ class AshbyConnector(BaseConnector):
             slug = company["slug"]
             try:
                 response = await asyncio.wait_for(
-                    client.get(f"https://api.ashbyhq.com/posting-api/job-board/{slug}"),
+                    client.get(board_feed_url(slug)),
                     timeout=15.0
                 )
                 response.raise_for_status()

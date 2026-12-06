@@ -14,7 +14,7 @@ export function Header() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between h-14 px-4 md:px-6 border-b border-white/5 bg-[#050308]/70 backdrop-blur-md">
+    <header className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between h-14 px-4 md:px-6 border-b border-border-glass bg-surface-container/60 backdrop-blur-md">
       <div className="flex items-center gap-4">
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -25,11 +25,11 @@ export function Header() {
         </button>
 
         <Link href="/" className="flex items-center gap-2 group">
-          <div className="relative w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center border border-orange-500/20 bg-orange-950/20 shadow-lg shadow-orange-500/10 transition-all duration-300 group-hover:border-orange-500/40 group-hover:shadow-orange-500/20">
+          <div className="relative w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center border border-electric-blue/20 bg-blue-950/20 shadow-lg shadow-electric-blue/10 transition-all duration-300 group-hover:border-electric-blue/40 group-hover:shadow-electric-blue/20">
             <img src="/logo.png" alt="Logo" className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-tr from-orange-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="absolute inset-0 bg-gradient-to-tr from-electric-blue/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
-          <span className="font-bold text-sm bg-clip-text text-transparent bg-gradient-to-r from-orange-200 via-amber-200 to-yellow-100 hidden sm:block tracking-wider group-hover:text-orange-400 transition-colors">
+          <span className="font-bold text-sm bg-clip-text text-transparent bg-gradient-to-r from-electric-blue via-soft-violet to-on-surface hidden sm:block tracking-wider group-hover:text-electric-blue transition-colors">
             InternRadar
           </span>
         </Link>
@@ -54,7 +54,7 @@ export function Header() {
           className="p-1.5 rounded-lg bg-[#120f18]/40 hover:bg-[#1c1826]/60 border border-white/5 hover:border-white/10 text-muted-foreground hover:text-foreground transition-all duration-200"
           aria-label="Toggle Theme"
         >
-          {theme === "dark" ? <Sun className="w-4 h-4 text-orange-400" /> : <Moon className="w-4 h-4 text-amber-500" />}
+          {theme === "dark" ? <Sun className="w-4 h-4 text-electric-blue" /> : <Moon className="w-4 h-4 text-amber-500" />}
         </button>
 
         {session ? (
@@ -63,7 +63,7 @@ export function Header() {
               onClick={() => setUserMenuOpen(!userMenuOpen)}
               className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#120f18]/40 hover:bg-[#1c1826]/60 border border-white/5 hover:border-white/10 text-muted-foreground hover:text-foreground transition-all duration-200 focus:outline-none"
             >
-              <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-xs font-bold text-white uppercase shadow-inner">
+              <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-electric-blue to-soft-violet flex items-center justify-center text-xs font-bold text-white uppercase shadow-inner">
                 {session.user?.name?.[0] || "U"}
               </div>
               <span className="text-xs font-semibold hidden sm:block max-w-[80px] truncate">
@@ -118,7 +118,7 @@ export function Header() {
         ) : (
           <Link
             href="/login"
-            className="text-xs bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white px-4 py-2 rounded-lg transition-all duration-200 font-semibold shadow-md shadow-orange-500/10"
+            className="text-xs bg-gradient-to-r from-electric-blue to-soft-violet hover:from-blue-600 hover:to-violet-600 text-white px-4 py-2 rounded-lg transition-all duration-200 font-semibold shadow-md shadow-electric-blue/10"
           >
             Sign In
           </Link>

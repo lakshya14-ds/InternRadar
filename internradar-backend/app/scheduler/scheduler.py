@@ -11,37 +11,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from motor.motor_asyncio import AsyncIOMotorCollection, AsyncIOMotorDatabase
 
 from app.config import Settings
-from app.connectors.ashby_connector import AshbyConnector
 from app.connectors.base_connector import BaseConnector
-from app.connectors.greenhouse_connector import GreenhouseConnector
-from app.connectors.lever_connector import LeverConnector
-from app.connectors.manual_source_connector import ManualSourceConnector
-from app.connectors.smartrecruiters_connector import SmartRecruitersConnector
-from app.connectors.workday_connector import WorkdayConnector
-
-# Week 3 Connectors
-from app.connectors.internshala_connector import InternshalaConnector
-from app.connectors.jsearch_connector import JSearchConnector
-from app.connectors.yc_connector import YCConnector
-from app.connectors.simplify_connector import SimplifyConnector
-from app.connectors.wellfound_connector import WellfoundConnector
-from app.connectors.ripplematch_connector import RippleMatchConnector
-from app.connectors.handshake_connector import HandshakeConnector
-
-from app.connectors.icims_connector import ICIMSConnector
-from app.connectors.taleo_connector import TaleoConnector
-from app.connectors.successfactors_connector import SuccessFactorsConnector
-from app.connectors.jobvite_connector import JobviteConnector
-from app.connectors.bamboohr_connector import BambooHRConnector
-from app.connectors.huzzle_connector import HuzzleConnector
-from app.connectors.startup_india_connector import StartupIndiaConnector
-from app.connectors.inc42_connector import Inc42Connector
-from app.connectors.headstart_connector import HeadstartConnector
-from app.connectors.foundit_connector import FounditConnector
-from app.connectors.iit_connector import IITConnector
-from app.connectors.nit_connector import NITConnector
-from app.connectors.student_platforms_connector import StudentPlatformsConnector
-
 from app.scheduler.connector_manager import ConnectorManager
 from app.notifications.notification_engine import NotificationEngine
 from app.services.internship_service import InternshipService
@@ -81,36 +51,10 @@ class InternshipScheduler:
         self.collection = collection
         self.scheduler = AsyncIOScheduler()
         
-        # Instantiate all 13 connectors
-        self.connectors: list[BaseConnector] = [
-            GreenhouseConnector(),
-            LeverConnector(),
-            AshbyConnector(),
-            WorkdayConnector(),
-            SmartRecruitersConnector(),
-            ManualSourceConnector(),
-            InternshalaConnector(),
-            JSearchConnector(),
-            YCConnector(),
-            SimplifyConnector(),
-            WellfoundConnector(),
-            RippleMatchConnector(),
-            HandshakeConnector(),
-            ICIMSConnector(),
-            TaleoConnector(),
-            SuccessFactorsConnector(),
-            JobviteConnector(),
-            BambooHRConnector(),
-            HuzzleConnector(),
-            StartupIndiaConnector(),
-            Inc42Connector(),
-            HeadstartConnector(),
-            FounditConnector(),
-            IITConnector(),
-            NITConnector(),
-            StudentPlatformsConnector(),
-        ]
-        
+        # Phase 1 uses the standalone snapshot refresh. The legacy crawler
+        # pool is disabled, including connectors with sample fallbacks.
+        self.connectors: list[BaseConnector] = []
+
         # Concurrency and resilience runner
         self.manager = ConnectorManager(
             connectors=self.connectors,
@@ -133,13 +77,6 @@ class InternshipScheduler:
         self.total_runtime = 0.0
 
     def start(self) -> None:
-        self.scheduler.add_job(
-            self.run_once,
-            "interval",
-            minutes=self.settings.scraper_interval_minutes,
-            id="internship_connector_aggregation",
-            replace_existing=True,
-        )
         self.scheduler.add_job(
             self.run_daily_digests,
             "cron",
@@ -304,19 +241,26 @@ class InternshipScheduler:
             inserted_count = len(inserted_records)
 
             if inserted_records:
-                self.current_connector = "Dispatching notification alerts"
+                self.current_connector = "Dispatching notification alerts (async)"
                 # Sort by quality score (highest first) to announce the best opportunities
                 inserted_records.sort(key=lambda x: x.quality_score or 0, reverse=True)
-                # Cap to prevent spamming and connection pool exhaustion
-                for internship in inserted_records[:5]:
-                    await notifier.send_new_internship_alert(internship)
-                try:
-                    if hasattr(self.collection, "database"):
-                        from app.services.saved_search_service import SavedSearchService
-                        saved_search_svc = SavedSearchService(cast(AsyncIOMotorDatabase, self.collection.database), self.settings)
-                        await saved_search_svc.process_instant_alerts(inserted_records)
-                except Exception as alert_err:
-                    logger.error("Failed to run saved search alerts: %s", alert_err)
+                
+                async def dispatch_background_alerts():
+                    try:
+                        for internship in inserted_records[:5]:
+                            await notifier.send_new_internship_alert(internship)
+                    except Exception as alert_exc:
+                        logger.error("Failed to dispatch new internship alerts in background: %s", alert_exc)
+                        
+                    try:
+                        if hasattr(self.collection, "database"):
+                            from app.services.saved_search_service import SavedSearchService
+                            saved_search_svc = SavedSearchService(cast(AsyncIOMotorDatabase, self.collection.database), self.settings)
+                            await saved_search_svc.process_instant_alerts(inserted_records)
+                    except Exception as alert_err:
+                        logger.error("Failed to run saved search alerts in background: %s", alert_err)
+
+                asyncio.create_task(dispatch_background_alerts())
 
             self.last_run_at = datetime.now()
             self.last_inserted = inserted_count

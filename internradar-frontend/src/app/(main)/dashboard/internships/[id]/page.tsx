@@ -361,7 +361,7 @@ export default function InternshipDetailPage() {
               <p className="text-[10px] text-muted-foreground mt-0.5">Recommendations based on technical matching metrics</p>
             </div>
             {internship.category && (
-              <Link href={`/internships?category=${encodeURIComponent(internship.category)}`} className="text-xs font-bold text-orange-400 hover:text-orange-400 flex items-center gap-0.5">
+              <Link href={`/dashboard/internships?category=${encodeURIComponent(internship.category)}`} className="text-xs font-bold text-orange-400 hover:text-orange-400 flex items-center gap-0.5">
                 Browse category <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             )}

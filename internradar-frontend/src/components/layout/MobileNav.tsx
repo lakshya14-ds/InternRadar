@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
 const MOBILE_NAV = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/internships", label: "Browse", icon: Search },
-  { href: "/saved", label: "Bookmarks", icon: Bookmark },
+  { href: "/dashboard", label: "Command", icon: LayoutDashboard },
+  { href: "/internships", label: "Radar", icon: Search },
+  { href: "/saved", label: "Applied", icon: Bookmark },
   { href: "/profile", label: "Profile", icon: User },
 ];
 
@@ -18,7 +18,7 @@ export function MobileNav() {
 
   return (
     <div className="fixed bottom-5 left-4 right-4 z-40 lg:hidden">
-      <div className="flex items-center justify-around h-14 rounded-2xl border border-white/5 bg-[#050308]/80 backdrop-blur-lg shadow-2xl shadow-black/80 px-2">
+      <div className="flex items-center justify-around h-14 rounded-2xl border border-border-glass bg-surface-container/80 backdrop-blur-lg shadow-2xl shadow-black/80 px-2">
         {MOBILE_NAV.map((item) => {
           const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
           return (
@@ -30,20 +30,20 @@ export function MobileNav() {
               {active && (
                 <motion.div
                   layoutId="activeMobileNavGlow"
-                  className="absolute inset-0 bg-orange-500/10 rounded-xl border border-orange-500/20"
+                  className="absolute inset-0 bg-electric-blue/10 rounded-xl border border-electric-blue/20"
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               )}
               <item.icon
                 className={cn(
                   "w-4 h-4 transition-transform duration-200 relative z-10",
-                  active ? "text-orange-400 scale-110" : "text-muted-foreground hover:text-white"
+                  active ? "text-electric-blue scale-110" : "text-muted-foreground hover:text-white"
                 )}
               />
               <span
                 className={cn(
                   "text-[8px] font-bold mt-1 tracking-wider uppercase relative z-10",
-                  active ? "text-orange-300 font-extrabold" : "text-muted-foreground"
+                  active ? "text-electric-blue font-extrabold" : "text-muted-foreground"
                 )}
               >
                 {item.label}

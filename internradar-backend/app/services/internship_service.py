@@ -300,27 +300,17 @@ class InternshipService:
         from app.utils.normalization import normalize_company_name
         internship.company = normalize_company_name(internship.company)
 
-        # 2. Validate URL (skip for mocks, tests, and certain bypass sources)
-        from app.utils.validation import validate_job_url, clean_url
-        bypass_validation_sources = {"workday", "yc", "simplify", "unstop", "jsearch"}
-        is_bypass = internship.source.lower() in bypass_validation_sources
-        is_mock = "mock" in internship.external_id or "test" in internship.external_id or "example.com" in internship.url or not internship.url.startswith("http")
-        
-        if not is_mock and not is_bypass:
-            is_valid, orig_url, canonical_url, final_url = await validate_job_url(internship.url)
-            if not is_valid:
-                logger.info("Discarding internship due to invalid URL: %s", internship.url)
-                return None
-            internship.url = canonical_url
-            internship.original_url = orig_url
-            internship.canonical_url = canonical_url
-            internship.final_url = final_url
-        else:
-            cleaned = clean_url(internship.url)
-            internship.url = cleaned
-            internship.original_url = internship.url
-            internship.canonical_url = cleaned
-            internship.final_url = cleaned
+        from app.utils.validation import validate_job_url
+
+        is_valid, original_url, canonical_url, final_url = await validate_job_url(
+            internship.url, internship.title,
+        )
+        if not is_valid:
+            return None
+        internship.url = canonical_url
+        internship.original_url = original_url
+        internship.canonical_url = canonical_url
+        internship.final_url = final_url
 
         # Deduplication
         fingerprint = fingerprint_for_internship(internship)

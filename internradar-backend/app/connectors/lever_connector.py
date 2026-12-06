@@ -62,6 +62,10 @@ LEVER_COMPANY_SLUGS: list[str] = [
 ]
 
 
+def board_feed_url(board: str) -> str:
+    return f"https://api.lever.co/v0/postings/{board}"
+
+
 class LeverConnector(BaseConnector):
     """Retrieve internships from public Lever postings APIs."""
 
@@ -83,7 +87,7 @@ class LeverConnector(BaseConnector):
             try:
                 response = await asyncio.wait_for(
                     client.get(
-                        f"https://api.lever.co/v0/postings/{slug}",
+                        board_feed_url(slug),
                         params={"mode": "json"},
                     ),
                     timeout=15.0

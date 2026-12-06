@@ -59,7 +59,7 @@ export function CommandPalette() {
   };
 
   const handleSelectResult = (item: Internship) => {
-    handleNavigate(`/internships/${item._id || item.id}`);
+    handleNavigate(`/dashboard/internships/${item._id || item.id}`);
   };
 
   // Keyboard navigation within suggestions/results
@@ -105,10 +105,10 @@ export function CommandPalette() {
   ];
 
   const trendingCategories = [
-    { label: "Software Engineering", href: "/internships?category=Software+Engineering", icon: Sparkles, desc: "Filter by Tech Roles" },
-    { label: "AI & Deep Tech", href: "/internships?category=AI", icon: Sparkles, desc: "Filter by Artificial Intelligence" },
-    { label: "Data Science", href: "/internships?category=Data+Science", icon: Sparkles, desc: "Filter by Analytics Roles" },
-    { label: "UI/UX Design", href: "/internships?category=UI%2FUX", icon: Sparkles, desc: "Filter by Creative Design" },
+    { label: "Software Engineering", href: "/dashboard/internships?category=Software+Engineering", icon: Sparkles, desc: "Filter by Tech Roles" },
+    { label: "AI & Deep Tech", href: "/dashboard/internships?category=AI", icon: Sparkles, desc: "Filter by Artificial Intelligence" },
+    { label: "Data Science", href: "/dashboard/internships?category=Data+Science", icon: Sparkles, desc: "Filter by Analytics Roles" },
+    { label: "UI/UX Design", href: "/dashboard/internships?category=UI%2FUX", icon: Sparkles, desc: "Filter by Creative Design" },
   ];
 
   return (

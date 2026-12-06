@@ -23,6 +23,7 @@ from app.routers.companies import router as companies_router
 from app.routers.health import router as health_router
 from app.routers.internships import router as internships_router
 from app.routers.scraper import router as scraper_router
+from app.notifications.bot import router as telegram_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -41,6 +42,22 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await mongo.connect(settings)
     logger.info("Mongo connected")
 
+    # Initialize Telegram bot
+    bot_app = None
+    if settings.bot_token:
+        from app.notifications.bot import init_telegram_bot
+        bot_app = init_telegram_bot(settings.bot_token)
+        await bot_app.initialize()
+        await bot_app.start()
+        
+        if settings.telegram_webhook_url:
+            webhook_url = f"{settings.telegram_webhook_url.rstrip('/')}/api/telegram/webhook"
+            await bot_app.bot.set_webhook(url=webhook_url)
+            logger.info("Telegram bot webhook configured: %s", webhook_url)
+        else:
+            await bot_app.updater.start_polling()
+            logger.info("Telegram bot started in polling mode")
+
     from app.scheduler.scheduler import InternshipScheduler
     scheduler = InternshipScheduler(settings, mongo.get_collection("internships"))
     scheduler.start()
@@ -55,6 +72,21 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         yield
     finally:
+        if bot_app:
+            if settings.telegram_webhook_url:
+                try:
+                    await bot_app.bot.delete_webhook()
+                except Exception as e:
+                    logger.error("Failed to delete webhook on shutdown: %s", e)
+            else:
+                try:
+                    await bot_app.updater.stop()
+                except Exception as e:
+                    logger.error("Failed to stop updater on shutdown: %s", e)
+            await bot_app.stop()
+            await bot_app.shutdown()
+            logger.info("Telegram bot stopped")
+
         scheduler.shutdown()
         await mongo.close()
 
@@ -87,3 +119,4 @@ app.include_router(scraper_router)
 app.include_router(stats.router)
 app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(telegram_router)

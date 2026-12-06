@@ -172,3 +172,127 @@ async def delete_saved_search(
     return {"success": True}
 
 
+class TelegramNotificationsRequest(BaseModel):
+    enabled: bool
+
+
+@router.post("/me/telegram/connect-token")
+async def get_telegram_connect_token(
+    user_id: str = Depends(current_user_id),
+    collection: AsyncIOMotorCollection = Depends(get_user_collection),
+) -> dict:
+    from datetime import UTC, datetime, timedelta
+    import secrets
+    
+    token = secrets.token_urlsafe(16)
+    expires_at = datetime.now(UTC) + timedelta(minutes=10)
+    
+    from bson import ObjectId
+    await collection.update_one(
+        {"_id": ObjectId(user_id)},
+        {"$set": {
+            "telegram_connect_token": token,
+            "telegram_connect_token_expires_at": expires_at
+        }}
+    )
+    
+    from app.config import get_settings
+    from app.notifications.bot import get_bot_username
+    
+    settings = get_settings()
+    bot_username = await get_bot_username() or "InternRadarAlertsBot"
+    bot_url = f"https://t.me/{bot_username}?start={token}"
+    
+    return {"token": token, "bot_url": bot_url}
+
+
+@router.delete("/me/telegram", response_model=UserPublic)
+async def disconnect_telegram(
+    user_id: str = Depends(current_user_id),
+    collection: AsyncIOMotorCollection = Depends(get_user_collection),
+) -> UserPublic:
+    from bson import ObjectId
+    svc = UserService(collection)
+    
+    await collection.update_one(
+        {"_id": ObjectId(user_id)},
+        {"$set": {
+            "telegram_chat_id": None,
+            "telegram_user_id": None,
+            "telegram_username": None,
+            "telegram_connected": False,
+        }}
+    )
+    
+    user = await svc.get_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    logger.info("User %s disconnected Telegram", user.email)
+    return svc.to_public(user)
+
+
+@router.put("/me/telegram/notifications", response_model=UserPublic)
+async def update_telegram_notifications(
+    data: TelegramNotificationsRequest,
+    user_id: str = Depends(current_user_id),
+    collection: AsyncIOMotorCollection = Depends(get_user_collection),
+) -> UserPublic:
+    from bson import ObjectId
+    svc = UserService(collection)
+    
+    await collection.update_one(
+        {"_id": ObjectId(user_id)},
+        {"$set": {
+            "telegram_notifications": data.enabled
+        }}
+    )
+    
+    user = await svc.get_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    return svc.to_public(user)
+
+
+@router.post("/me/telegram/test")
+async def send_telegram_test_notification(
+    user_id: str = Depends(current_user_id),
+    collection: AsyncIOMotorCollection = Depends(get_user_collection),
+) -> dict:
+    svc = UserService(collection)
+    user = await svc.get_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    if not user.telegram_connected or not user.telegram_chat_id:
+        raise HTTPException(status_code=400, detail="Telegram is not connected")
+    
+    from app.notifications.providers.telegram_provider import TelegramProvider
+    from app.models.internship import InternshipInDB
+    from app.config import get_settings
+    
+    test_internship = InternshipInDB(
+        external_id="test_id",
+        source="manual",
+        company="InternRadar",
+        title="Demo Software Engineer Intern",
+        location="Bangalore (Remote)",
+        remote=True,
+        url="https://intern-radar-tau.vercel.app",
+        fingerprint="test_fingerprint",
+        skills=["Python", "FastAPI", "React"],
+        quality_score=95
+    )
+    
+    settings = get_settings()
+    provider = TelegramProvider(settings.bot_token)
+    try:
+        await provider.send(user.telegram_chat_id, test_internship)
+        logger.info("Test Telegram notification sent to user %s (chat: %s)", user.email, user.telegram_chat_id)
+        return {"success": True, "message": "Test notification sent successfully"}
+    except Exception as exc:
+        logger.error("Failed to send test notification to user %s: %s", user.email, exc)
+        raise HTTPException(status_code=500, detail=f"Failed to send notification: {exc}")
+
+
+

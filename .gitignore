@@ -31,6 +31,7 @@ Thumbs.db
 
 # Typescript
 *.tsbuildinfo
+internradar-frontend/data/internships.json.lock
 
 # Coverage
 coverage/

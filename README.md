@@ -1,4 +1,12 @@
-# 🚀 InternRadar – AI-Powered Internship Discovery Platform
+# InternRadar
+
+## V2 Phase 1 public internships
+
+The homepage links to a public internship feed with keyword, location and work-mode filters. The feed and shareable detail pages use a verified employer snapshot. See the [Phase 1 runbook](docs/public-internships.md) for local refresh commands, board evidence, checks and deployment setup.
+
+## Legacy application
+
+The rest of this README describes the earlier account and Mongo-backed application. Its legacy crawler is disabled.
 
 <div align="center">
 

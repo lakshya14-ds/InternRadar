@@ -35,6 +35,14 @@ class UserInDB(UserBase):
     hashed_password: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    telegram_chat_id: str | None = None
+    telegram_user_id: str | None = None
+    telegram_username: str | None = None
+    telegram_connected: bool = False
+    telegram_notifications: bool = True
+    last_notification_sent: datetime | None = None
+    telegram_connect_token: str | None = None
+    telegram_connect_token_expires_at: datetime | None = None
 
     model_config = ConfigDict(populate_by_name=True, arbitrary_types_allowed=True)
 
@@ -47,7 +55,7 @@ class UserInDB(UserBase):
             return str(value)
         return str(value)
 
-    @field_serializer("created_at", "updated_at")
+    @field_serializer("created_at", "updated_at", "last_notification_sent", "telegram_connect_token_expires_at")
     def serialize_datetime(self, value: datetime | None) -> str | None:
         return value.isoformat() if value else None
 
@@ -58,6 +66,9 @@ class UserPublic(BaseModel):
     name: str
     preferences: UserPreferences
     created_at: str | None = None
+    telegram_connected: bool = False
+    telegram_username: str | None = None
+    telegram_notifications: bool = True
 
 
 class Token(BaseModel):

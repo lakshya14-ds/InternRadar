@@ -38,6 +38,12 @@ function getBackendUrl(): string {
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: devOrigins,
+  outputFileTracingIncludes: {
+    "/internships": ["./data/internships.json"],
+    "/internships/*": ["./data/internships.json"],
+    "/tracker": ["./data/internships.json"],
+    "/closing-soon": ["./data/internships.json"],
+  },
   async rewrites() {
     const dest = getBackendUrl();
     return [

@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "super-secret-key"
     jwt_expire_days: int = 30
     bot_token: str | None = Field(None, alias="BOT_TOKEN")
-    chat_id: str | None = Field(None, alias="CHAT_ID")
+    telegram_webhook_url: str | None = Field(None, alias="TELEGRAM_WEBHOOK_URL")
     scraper_interval_minutes: int = Field(30, alias="SCRAPER_INTERVAL_MINUTES")
     redis_host: str = Field("localhost", alias="REDIS_HOST")
     redis_port: int = Field(6379, alias="REDIS_PORT")

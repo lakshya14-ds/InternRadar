@@ -109,6 +109,18 @@ export const usersApi = {
 
   deleteSavedSearch: (token: string, searchId: string) =>
     api.delete(`/api/users/me/saved-searches/${searchId}`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
+
+  getTelegramConnectToken: (token: string) =>
+    api.post<{ token: string; bot_url: string }>("/api/users/me/telegram/connect-token", {}, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
+
+  disconnectTelegram: (token: string) =>
+    api.delete<User>("/api/users/me/telegram", { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
+
+  updateTelegramNotifications: (token: string, enabled: boolean) =>
+    api.put<User>("/api/users/me/telegram/notifications", { enabled }, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
+
+  sendTelegramTestNotification: (token: string) =>
+    api.post<{ success: boolean; message: string }>("/api/users/me/telegram/test", {}, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.data),
 };
 
 export const companiesApi = {

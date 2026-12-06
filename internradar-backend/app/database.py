@@ -87,6 +87,7 @@ async def create_indexes(db: AsyncIOMotorDatabase) -> None:
 
     await db["companies"].create_index([("ats_provider", 1), ("name", 1)], unique=True)
     await db["notifications"].create_index([("created_at", DESCENDING)])
+    await db["notifications"].create_index([("user_id", 1), ("internship_id", 1)], unique=True)
     await db["bookmarks"].create_index([("user_id", 1), ("internship_id", 1)], unique=True)
     await db["applications"].create_index([("user_id", 1), ("internship_id", 1)], unique=True)
 

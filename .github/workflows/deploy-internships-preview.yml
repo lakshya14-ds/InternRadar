@@ -1,0 +1,32 @@
+name: Deploy internship refresh to preview
+
+on:
+  workflow_run:
+    workflows: ["Refresh public internships"]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: internradar-preview-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.INTERNRADAR_AUTO_PREVIEW == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Request a build on the configured preview project
+        env:
+          PREVIEW_DEPLOY_HOOK: ${{ secrets.INTERNRADAR_PREVIEW_DEPLOY_HOOK }}
+        run: |
+          if [[ "$PREVIEW_DEPLOY_HOOK" != https://api.vercel.com/v1/integrations/deploy/* ]]; then
+            echo "Configure the preview project's Vercel Deploy Hook secret."
+            exit 1
+          fi
+          curl --fail --silent --output /dev/null --max-time 25 --request POST -- "$PREVIEW_DEPLOY_HOOK"

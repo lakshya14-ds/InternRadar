@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { programDate, programs, programTypes, roundStatus, statusLabels } from "@/lib/programs";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Student programs | InternRadar",
+  description: "Browse official research programs, fellowships and open-source opportunities for students.",
+};
+
+export default async function ProgramsPage({ searchParams }: { searchParams: Promise<{ type?: string | string[] }> }) {
+  const selected = (await searchParams).type;
+  const type = programTypes.find((value) => value === selected) ?? "";
+  const now = Date.now();
+  const order = { open: 0, upcoming: 1, "needs-check": 2, "dates-not-announced": 3, closed: 4 };
+  const entries = programs.filter((program) => !type || program.type === type).map((program) => ({
+    program, round: program.rounds[0], status: roundStatus(program.rounds[0], now),
+  })).sort((a, b) => order[a.status] - order[b.status]);
+
+  return (
+    <>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Student programs</h1>
+      <p className="mt-3 max-w-2xl text-slate-300">Explore research programs, fellowships and open-source opportunities from official organizers.</p>
+      <form action="/programs" className="my-6 flex flex-wrap items-end gap-3">
+        <label className="grid gap-1.5 text-sm font-medium">
+          Program type
+          <select name="type" defaultValue={type} className="rounded-lg border border-white/20 bg-[#141120] px-3 py-2.5">
+            <option value="">All types</option>
+            {programTypes.map((option) => <option key={option}>{option}</option>)}
+          </select>
+        </label>
+        <button className="rounded-lg border border-blue-400 px-4 py-2.5 text-sm font-semibold text-blue-200">Filter programs</button>
+      </form>
+      <ul className="grid gap-4 md:grid-cols-2">
+        {entries.map(({ program, round, status }) => (
+          <li key={program.id} className="min-w-0 rounded-xl border border-white/10 bg-white/[0.03] p-5">
+            <p className="text-sm text-blue-300">{program.type} · {statusLabels[status]}</p>
+            <h2 className="mt-2 text-xl font-semibold">
+              <Link href={`/programs/${program.id}`} className="hover:underline">{program.title}</Link>
+            </h2>
+            <p className="mt-1 text-sm text-slate-300">{program.organizer} · {round.label}</p>
+            <p className="mt-3 text-slate-200">{program.summary}</p>
+            {round.deadline && status === "open" ? (
+              <p className="mt-3 text-sm text-slate-300">Apply by <time dateTime={round.deadline}>{programDate(round.deadline, round.deadlineZone)}</time>{round.deadlineZone ? ` (${round.deadlineZone})` : ""}</p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
