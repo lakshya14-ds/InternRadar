@@ -25,7 +25,7 @@ The rest of this README describes the earlier account and Mongo-backed applicati
 
 ---
 
-# 📌 Overview
+#  Overview
 
 InternRadar is a full-stack internship discovery platform built to solve the problem of searching across dozens of career portals.
 
@@ -46,7 +46,7 @@ with support for additional connectors planned.
 
 # ✨ Features
 
-## 🔍 Internship Search
+##  Internship Search
 
 - Search internships
 - Filter by company
@@ -57,18 +57,18 @@ with support for additional connectors planned.
 
 ---
 
-## 🤖 Automated Internship Aggregation
+##  Automated Internship Aggregation
 
 InternRadar automatically discovers internships from multiple sources using modular connectors.
 
 Current connectors:
 
-- ✅ Greenhouse
-- ✅ Lever
-- ✅ Workday
-- ✅ Ashby
-- ✅ SmartRecruiters
-- ✅ Manual Sources
+-  Greenhouse
+-  Lever
+-  Workday
+-  Ashby
+- SmartRecruiters
+- Manual Sources
 
 ---
 
@@ -203,7 +203,7 @@ InternRadar
 
 ---
 
-# ⚙️ Installation
+#  Installation
 
 ## Clone Repository
 
@@ -467,13 +467,13 @@ Career Sites
 - WhatsApp notifications
 - Browser extension
 
-# 🚀 Production Deployment Guide
+#  Production Deployment Guide
 
 This project is a monorepo containing a Next.js frontend and a FastAPI backend. This section details how to deploy the backend on Railway and the frontend on Vercel.
 
 ---
 
-## 🛠️ Railway Backend Deployment
+##  Railway Backend Deployment
 
 The backend application is configured to build using **Nixpacks** and start using `uvicorn`.
 
