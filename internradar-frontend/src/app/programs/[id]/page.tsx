@@ -23,6 +23,7 @@ export default async function ProgramPage({ params }: Props) {
       <p className="text-sm font-semibold text-blue-300">{program.type} · {program.organizer}</p>
       <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">{program.title}</h1>
       <p className="mt-4 text-slate-200">{program.summary}</p>
+      {program.directoryUrl ? <a className="mt-4 inline-block text-sm text-blue-300 underline" href={program.directoryUrl}>Browse official programs</a> : null}
       <div className="mt-8 space-y-4">
         {program.rounds.map((round) => {
           const status = roundStatus(round, now);
@@ -33,6 +34,10 @@ export default async function ProgramPage({ params }: Props) {
               <p className="mt-1 text-sm font-semibold text-blue-300">{statusLabels[status]}</p>
               <dl className="my-5 space-y-3 text-sm text-slate-200">
                 <div><dt className="font-semibold">Eligibility</dt><dd className="mt-1">{round.eligibility} <a className="text-blue-300 underline" href={round.eligibilityUrl}>Official requirements</a></dd></div>
+                {round.funding ? <div><dt className="font-semibold">Funding</dt><dd>{round.funding}</dd></div> : null}
+                {round.allowance ? <div><dt className="font-semibold">Allowance</dt><dd>{round.allowance}</dd></div> : null}
+                {round.travel_support ? <div><dt className="font-semibold">Travel support</dt><dd>{round.travel_support}</dd></div> : null}
+                {round.accommodation_support ? <div><dt className="font-semibold">Accommodation</dt><dd>{round.accommodation_support}</dd></div> : null}
                 {round.opensAt ? <div><dt className="font-semibold">Application opening</dt><dd><time dateTime={round.opensAt}>{programDate(round.opensAt, round.deadlineZone)}</time>{round.deadlineZone ? ` (${round.deadlineZone})` : ""}</dd></div> : null}
                 {round.deadline ? <div><dt className="font-semibold">Application deadline</dt><dd><time dateTime={round.deadline}>{programDate(round.deadline, round.deadlineZone)}</time>{round.deadlineZone ? ` (${round.deadlineZone})` : ""}</dd></div> : null}
                 <div><dt className="font-semibold">Last checked</dt><dd><time dateTime={round.lastCheckedAt}>{programDate(round.lastCheckedAt.slice(0, 10))}</time></dd></div>

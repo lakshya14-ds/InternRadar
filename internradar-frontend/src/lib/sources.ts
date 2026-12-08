@@ -1,8 +1,9 @@
 // Static outbound links for the "Explore more internship sources" section.
-// These are ordinary external links. HiringCafe, Wellfound, and YC Jobs are
-// browse-only: InternRadar performs no automated imports from them and makes
-// no ingestion requests to their hosts. A portal browse link must never appear
-// as a job's Apply button or count as a verified listing.
+// These are ordinary external links. HiringCafe, Wellfound, YC Jobs, AICTE,
+// and LFX Mentorship are browse-only: InternRadar performs no automated
+// imports from them and makes no ingestion requests to their hosts. A portal
+// browse link must never appear as a job's Apply button or count as a
+// verified listing.
 
 export interface ExploreSource {
   name: string;
@@ -44,5 +45,17 @@ export const exploreSources: ExploreSource[] = [
     href: "https://www.ycombinator.com/jobs",
     linkLabel: "Browse on Y Combinator",
     blurb: "Browse-only portal. Open it directly to search YC startup jobs.",
+  },
+  {
+    name: "AICTE Internship Portal",
+    href: "https://internship.aicte-india.org/internships",
+    linkLabel: "Browse on AICTE",
+    blurb: "Browse-only portal. India's official internship portal; applying needs a student account.",
+  },
+  {
+    name: "LFX Mentorship",
+    href: "https://mentorship.linuxfoundation.org/programs",
+    linkLabel: "Browse on LFX",
+    blurb: "Browse-only portal. Open-source mentorship terms; open it directly to see accepting programs.",
   },
 ];

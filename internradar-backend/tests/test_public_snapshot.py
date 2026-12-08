@@ -57,6 +57,19 @@ def test_accepts_exact_role_with_form_and_preserves_job_query():
     assert item.eligibility is None and item.posted_at is None
 
 
+def test_board_with_unreliable_employment_labels_requires_an_internship_title():
+    board = BOARD.model_copy(update={"internship_title_required": True})
+    mislabeled = {
+        **RAW, "id": 422, "absolute_url": URL.replace("421", "422"),
+        "title": "Operations Executive", "metadata": [{"name": "Employment Type", "value": "Intern"}],
+    }
+    snapshot = refresh([board], None, fake_fetch(jobs=(RAW, mislabeled)), lambda: NOW, lambda _: None)
+
+    assert [item.title for item in snapshot.listings] == [TITLE]
+    assert snapshot.sources[0].accepted == snapshot.sources[0].candidates == 1
+    assert snapshot.sources[0].rejections == {"internship title required for this board": 1}
+
+
 @pytest.mark.parametrize("final", [
     "https://job-boards.greenhouse.io/fixture",
     "https://job-boards.greenhouse.io/fixture/jobs/422",

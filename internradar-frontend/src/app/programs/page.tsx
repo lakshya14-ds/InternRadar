@@ -13,9 +13,11 @@ export default async function ProgramsPage({ searchParams }: { searchParams: Pro
   const type = programTypes.find((value) => value === selected) ?? "";
   const now = Date.now();
   const order = { open: 0, upcoming: 1, "needs-check": 2, "dates-not-announced": 3, closed: 4 };
-  const entries = programs.filter((program) => !type || program.type === type).map((program) => ({
-    program, round: program.rounds[0], status: roundStatus(program.rounds[0], now),
-  })).sort((a, b) => order[a.status] - order[b.status]);
+  const entries = programs.filter((program) => !type || program.type === type).map((program) => {
+    const featured = program.rounds.map((round) => ({ round, status: roundStatus(round, now) }))
+      .sort((a, b) => order[a.status] - order[b.status])[0];
+    return { program, round: featured?.round, status: featured?.status ?? "needs-check" as const };
+  }).sort((a, b) => order[a.status] - order[b.status]);
 
   return (
     <>
@@ -38,9 +40,9 @@ export default async function ProgramsPage({ searchParams }: { searchParams: Pro
             <h2 className="mt-2 text-xl font-semibold">
               <Link href={`/programs/${program.id}`} className="hover:underline">{program.title}</Link>
             </h2>
-            <p className="mt-1 text-sm text-slate-300">{program.organizer} · {round.label}</p>
+            <p className="mt-1 text-sm text-slate-300">{program.organizer}{round ? <> · {round.label}</> : null}</p>
             <p className="mt-3 text-slate-200">{program.summary}</p>
-            {round.deadline && status === "open" ? (
+            {round?.deadline && status === "open" ? (
               <p className="mt-3 text-sm text-slate-300">Apply by <time dateTime={round.deadline}>{programDate(round.deadline, round.deadlineZone)}</time>{round.deadlineZone ? ` (${round.deadlineZone})` : ""}</p>
             ) : null}
           </li>

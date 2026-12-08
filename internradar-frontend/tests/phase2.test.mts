@@ -163,12 +163,15 @@ test("an internship cannot outlive its expiry inside the provider cache", async 
   clearHimalayasCache();
 });
 
-test("the explore section links all five platforms with exact labels", () => {
+test("the explore section links all seven platforms with exact labels", () => {
   assert.deepEqual(exploreSources.map((source) => [source.name, source.href, source.linkLabel]), [
     ["Himalayas", "https://himalayas.app/jobs", "Browse on Himalayas"],
     ["We Work Remotely", "https://weworkremotely.com/", "Browse on We Work Remotely"],
     ["HiringCafe", "https://hiringcafe.com/", "Browse on HiringCafe"],
     ["Wellfound", "https://wellfound.com/jobs", "Browse on Wellfound"],
     ["Y Combinator Jobs", "https://www.ycombinator.com/jobs", "Browse on Y Combinator"],
+    ["AICTE Internship Portal", "https://internship.aicte-india.org/internships", "Browse on AICTE"],
+    ["LFX Mentorship", "https://mentorship.linuxfoundation.org/programs", "Browse on LFX"],
   ]);
+  assert.ok(exploreSources.every((source) => !source.live || ["Himalayas", "We Work Remotely"].includes(source.name)));
 });

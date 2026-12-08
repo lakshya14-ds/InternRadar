@@ -17,10 +17,14 @@ export const programTypes = ["Research program", "Open-source program", "Fellows
 const roundSchema = z.object({
   id,
   label: z.string().min(1),
-  status: z.enum(["open", "upcoming", "closed", "dates-not-announced"]),
+  status: z.enum(["open", "upcoming", "closed", "dates-not-announced", "needs-check"]),
   officialUrl: https,
   eligibilityUrl: https,
   eligibility: z.string().min(1),
+  funding: z.string().min(1).optional(),
+  allowance: z.string().min(1).optional(),
+  travel_support: z.string().min(1).optional(),
+  accommodation_support: z.string().min(1).optional(),
   applicationUrl: https.optional(),
   opensAt: instant.optional(),
   deadline: z.union([instant, z.string().date()]).optional(),
@@ -41,8 +45,10 @@ const catalog = z.array(z.object({
   type: z.enum(programTypes),
   organizer: z.string().min(1),
   summary: z.string().min(1),
-  rounds: z.array(roundSchema).nonempty().refine((rounds) => new Set(rounds.map((round) => round.id)).size === rounds.length),
-})).refine((programs) => new Set(programs.map((program) => program.id)).size === programs.length);
+  directoryUrl: https.optional(),
+  rounds: z.array(roundSchema).refine((rounds) => new Set(rounds.map((round) => round.id)).size === rounds.length),
+}).refine((program) => program.rounds.length > 0 || program.directoryUrl, "A program needs rounds or an official directory"))
+  .refine((programs) => new Set(programs.map((program) => program.id)).size === programs.length);
 
 export type Round = z.infer<typeof roundSchema>;
 export const programs = catalog.parse(records);
@@ -55,7 +61,7 @@ export function endOfDeadline(round: { deadline?: string }): number {
   return Date.parse(`${round.deadline}T00:00:00+14:00`);
 }
 
-export function roundStatus(round: Round, now: number): Round["status"] | "needs-check" {
+export function roundStatus(round: Round, now: number): Round["status"] {
   if (round.status === "closed" || now >= endOfDeadline(round)) return "closed";
   if (round.status === "dates-not-announced") return round.status;
   if (round.opensAt && now < Date.parse(round.opensAt)) return "upcoming";

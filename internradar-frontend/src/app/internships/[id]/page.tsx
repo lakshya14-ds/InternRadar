@@ -51,6 +51,9 @@ export default async function InternshipPage({ params }: Props) {
           {job.discovered_via === "weworkremotely" && job.attribution_url ? (
             <div><dt className="font-semibold">Discovered via</dt><dd><a href={job.attribution_url} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline">We Work Remotely listing</a></dd></div>
           ) : null}
+          {job.posting_url ? (
+            <div><dt className="font-semibold">Official posting</dt><dd><a className="text-blue-300 underline" href={job.posting_url}>Open the official posting</a></dd></div>
+          ) : null}
         </dl>
         {status === "open" ? (
           <div className="flex flex-wrap items-center gap-3">

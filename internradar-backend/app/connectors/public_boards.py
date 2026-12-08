@@ -16,7 +16,7 @@ from app.connectors.greenhouse_connector import board_feed_url as greenhouse_fee
 from app.connectors.lever_connector import board_feed_url as lever_feed
 from app.utils.public_http import RequestFailed, approved_url
 
-Provider = Literal["greenhouse", "lever", "ashby", "weworkremotely"]
+Provider = Literal["greenhouse", "lever", "ashby", "weworkremotely", "first-party"]
 WorkMode = Literal["Remote", "Hybrid", "On-site"]
 WWR_FEED_URL = "https://weworkremotely.com/remote-jobs.rss"
 FEED_URLS = {
@@ -28,6 +28,20 @@ POSTING_HOSTS = {
     "lever": frozenset({"jobs.lever.co"}),
     "ashby": frozenset({"jobs.ashbyhq.com"}),
     "weworkremotely": frozenset({"weworkremotely.com"}),
+}
+# Reviewed host rules for first-party boards, keyed by board slug. A board is
+# refreshable only when it appears here; records are created by manual review
+# alone (see app/connectors/first_party.py and docs/source-expansion-audit.md).
+FIRST_PARTY_POSTING_HOSTS = {
+    "pratham": frozenset({"pratham.org", "www.pratham.org"}),
+}
+FIRST_PARTY_APPLY_HOSTS = {
+    "pratham": frozenset({"docs.google.com", "forms.gle"}),
+}
+# Hub links count as posting candidates only under these paths, so nav and
+# footer links never pollute the manual review queue.
+FIRST_PARTY_POSTING_PATHS = {
+    "pratham": re.compile(r"^/\d{4}/\d{2}/\d{2}/[^/]+/?$"),
 }
 UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.I)
 INTERN_TITLE = re.compile(r"\b(?:interns?|internships?|co[- ]op)\b", re.I)
@@ -82,9 +96,14 @@ class Board(PublicModel):
     careers_url: str
     board_url: str
     cadence_hours: int = Field(gt=0, le=48)
+    internship_title_required: bool = Field(default=False, exclude=True)
 
     @property
     def feed_url(self) -> str:
+        # A first-party board has no machine feed; the refresh rechecks the
+        # organizer hub page configured as its board URL.
+        if self.provider == "first-party":
+            return self.board_url
         return FEED_URLS[self.provider](self.board)
 
     @property
@@ -93,7 +112,7 @@ class Board(PublicModel):
 
 
 class Posting(PublicModel):
-    posting_id: str
+    posting_id: str = Field(pattern=r"^[a-zA-Z0-9_-]+$")
     title: str = Field(min_length=1, max_length=300)
     location: str | None = None
     country: str | None = None
@@ -143,6 +162,22 @@ def load_boards() -> list[Board]:
 
 def posting_route(provider: Provider, board: str, posting_id: str, url: str) -> str | None:
     """Recognize an exact hosted posting path, including its board and job ID."""
+    if provider == "first-party":
+        posting_hosts = FIRST_PARTY_POSTING_HOSTS.get(board, frozenset())
+        apply_hosts = FIRST_PARTY_APPLY_HOSTS.get(board, frozenset())
+        if not approved_url(url, posting_hosts | apply_hosts):
+            return None
+        parts = urlsplit(url)
+        host = parts.netloc.lower()
+        if host in posting_hosts:
+            slug = parts.path.rstrip("/").rsplit("/", 1)[-1]
+            shape = FIRST_PARTY_POSTING_PATHS.get(board)
+            return "Detail" if shape and shape.fullmatch(parts.path) and slug == posting_id else None
+        if host == "docs.google.com" and re.fullmatch(r"/forms/d/(?:e/)?[a-zA-Z0-9_-]+/viewform", parts.path):
+            return "application"
+        if host == "forms.gle" and re.fullmatch(r"/[a-zA-Z0-9_-]+/?", parts.path):
+            return "application"
+        return None
     if not approved_url(url, POSTING_HOSTS[provider]):
         return None
     parts = urlsplit(url)
@@ -319,13 +354,16 @@ def normalize(board: Board, posting_id: str, raw: dict[str, Any]) -> tuple[Posti
 
     commitment = re.sub(r"[^a-z]", "", str(employment or "").lower())
     explicit_intern = commitment in {"intern", "internship", "internfulltime", "fulltimeintern", "coop"}
+    has_internship_title = INTERN_TITLE.search(title) is not None
     if AMBIGUOUS_TITLE.search(title) or (
         not explicit_intern and (
-            not INTERN_TITLE.search(title)
+            not has_internship_title
             or commitment not in {"", "fulltime", "parttime", "temporary", "contract"}
         )
     ):
         return None, "not a clear internship"
+    if board.internship_title_required and not has_internship_title:
+        return None, "internship title required for this board"
 
     application = raw.get("applyUrl") or detail
     if not isinstance(detail, str) or posting_route(board.provider, board.board, posting_id, detail) != "Detail":

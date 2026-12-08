@@ -28,6 +28,8 @@ jobs:
           cache-dependency-path: internradar-backend/requirements.txt
       - run: python -m pip install -r requirements.txt
         working-directory: internradar-backend
+      - name: Preserve checked-in manual reviews
+        run: cp internradar-frontend/data/internships.json "$RUNNER_TEMP/internradar-reviewed.json"
       - uses: actions/cache/restore@v4
         with:
           path: internradar-frontend/data/internships.json
@@ -36,7 +38,7 @@ jobs:
       - name: Refresh and validate snapshot
         working-directory: internradar-backend
         run: |
-          python -m app.services.public_snapshot
+          python -m app.services.public_snapshot --reviewed-baseline "$RUNNER_TEMP/internradar-reviewed.json"
           python -m app.services.public_snapshot --check
       - name: Reject platform-restricted data in the artifact
         run: |

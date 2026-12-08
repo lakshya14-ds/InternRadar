@@ -31,6 +31,8 @@ async def validate_job_url(url: str, title: str) -> tuple[bool, str, str, str]:
 
     def check() -> str | None:
         for board in load_boards():
+            if board.provider == "first-party":
+                continue  # legacy insertion covers ATS feeds only
             if not approved_url(url, POSTING_HOSTS[board.provider]):
                 continue
             parts = urlparse(url).path.rstrip("/").split("/")
