@@ -33,6 +33,9 @@ export function internshipStatus(job: PublicInternship, now: number): "open" | "
   if (job.verification_status !== "verified" || verified > now || now - verified >= maxVerificationAge) {
     return "stale";
   }
+  if (job.provider === "first-party" && new URL(job.final_destination).hostname !== "docs.google.com") {
+    return "stale";
+  }
   return "open";
 }
 

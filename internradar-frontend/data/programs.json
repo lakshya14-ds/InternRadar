@@ -101,5 +101,202 @@
       "deadlineZone": "UTC",
       "lastCheckedAt": "2026-12-06T13:39:00Z"
     }]
+  },
+  {
+    "id": "niti-aayog-internship",
+    "title": "NITI Aayog Internship",
+    "type": "Internship program",
+    "organizer": "NITI Aayog",
+    "summary": "A recurring policy internship with NITI Aayog, Government of India. Applications open monthly from the 1st to the 10th; the scheme is unpaid and on-site with 75% attendance.",
+    "rounds": [{
+      "id": "2026-12",
+      "label": "December 2026 round",
+      "status": "open",
+      "officialUrl": "https://www.niti.gov.in/work-niti/opportunities",
+      "eligibilityUrl": "https://www.niti.gov.in/sites/default/files/2023-01/NITI_Internship_Guidelines_17012023_1.pdf",
+      "eligibility": "Bonafide students of any recognized university or institution within India or abroad. Undergraduate applicants need not less than 85% or equivalent marks in 12th class; postgraduate and PhD applicants need not less than 70% in graduation.",
+      "funding": "Unpaid (per the official NITI Internship Scheme guidelines).",
+      "applicationUrl": "https://workforindia.niti.gov.in/intern/InternshipEntry/PCInternshipEntry.aspx",
+      "opensAt": "2026-12-01T00:00:00+05:30",
+      "deadline": "2026-12-10T23:59:00+05:30",
+      "deadlineZone": "Asia/Kolkata",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }, {
+      "id": "2027-01",
+      "label": "January 2027 round",
+      "status": "upcoming",
+      "officialUrl": "https://www.niti.gov.in/work-niti/opportunities",
+      "eligibilityUrl": "https://www.niti.gov.in/sites/default/files/2023-01/NITI_Internship_Guidelines_17012023_1.pdf",
+      "eligibility": "Bonafide students of any recognized university or institution within India or abroad. Undergraduate applicants need not less than 85% or equivalent marks in 12th class; postgraduate and PhD applicants need not less than 70% in graduation.",
+      "funding": "Unpaid (per the official NITI Internship Scheme guidelines).",
+      "opensAt": "2027-01-01T00:00:00+05:30",
+      "deadline": "2027-01-10T23:59:00+05:30",
+      "deadlineZone": "Asia/Kolkata",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }, {
+      "id": "2026-11",
+      "label": "November 2026 round",
+      "status": "closed",
+      "officialUrl": "https://www.niti.gov.in/work-niti/opportunities",
+      "eligibilityUrl": "https://www.niti.gov.in/sites/default/files/2023-01/NITI_Internship_Guidelines_17012023_1.pdf",
+      "eligibility": "Bonafide students of any recognized university or institution within India or abroad. Undergraduate applicants need not less than 85% or equivalent marks in 12th class; postgraduate and PhD applicants need not less than 70% in graduation.",
+      "funding": "Unpaid (per the official NITI Internship Scheme guidelines).",
+      "opensAt": "2026-11-01T00:00:00+05:30",
+      "deadline": "2026-11-10T23:59:00+05:30",
+      "deadlineZone": "Asia/Kolkata",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }]
+  },
+  {
+    "id": "surge-iitk",
+    "title": "SURGE IIT Kanpur",
+    "type": "Research program",
+    "organizer": "IIT Kanpur",
+    "summary": "Undergraduate research internship at IIT Kanpur run with the Office of Outreach Activities.",
+    "rounds": [{
+      "id": "surge-2026-non-iitk",
+      "label": "SURGE 2026 — Non-IITK Indian students",
+      "status": "closed",
+      "officialUrl": "https://surge.iitk.ac.in/home",
+      "eligibilityUrl": "https://surge.iitk.ac.in/eligibility",
+      "eligibility": "Open to Indian students from institutions other than IIT Kanpur: B.Tech, B.E., B.Arch or BS third year, dual degree third year, or B.Sc and B.A. second year; minimum CPI 6.0 (60%).",
+      "funding": "No stipend is published on the fees page. Rs 750 application fee; Rs 4,000 administrative charges if selected. Hostel and mess charges apply.",
+      "deadline": "2026-02-22",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }, {
+      "id": "surge-2026-saarc",
+      "label": "SURGE 2026 — SAARC students",
+      "status": "closed",
+      "officialUrl": "https://surge.iitk.ac.in/home",
+      "eligibilityUrl": "https://surge.iitk.ac.in/eligibility",
+      "eligibility": "Open to undergraduate students from Nepal and Bhutan, maximum 4 students: B.Tech third year VI semester or B.Sc and B.A. second year IV semester; minimum CPI 6.0.",
+      "funding": "No stipend is published on the fees page. No application fee; Rs 4,000 administrative charges if selected. Hostel and mess charges apply.",
+      "deadline": "2026-02-22",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }, {
+      "id": "surge-2026-iitk",
+      "label": "SURGE 2026 — IITK students",
+      "status": "closed",
+      "officialUrl": "https://surge.iitk.ac.in/home",
+      "eligibilityUrl": "https://surge.iitk.ac.in/eligibility",
+      "eligibility": "Exclusively for IIT Kanpur students: B.Tech and BS second or third year or dual degree third year; minimum CPI 5.5.",
+      "funding": "No stipend is published on the fees page. Rs 3,000 administrative charges if selected. Hostel and mess charges apply.",
+      "deadline": "2026-02-22",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }]
+  },
+  {
+    "id": "isro-internships",
+    "title": "ISRO Internships and Student Project Trainees",
+    "type": "Internship program",
+    "organizer": "ISRO",
+    "summary": "Internship and student project trainee schemes at ISRO centres across India. Open to citizens of India; published as unpaid with centre-wise application windows.",
+    "rounds": [{
+      "id": "iirs-2027-03",
+      "label": "IIRS March 2027 deadline",
+      "status": "needs-check",
+      "officialUrl": "https://www.iirs.gov.in/content/external-student-internship",
+      "eligibilityUrl": "https://www.iirs.gov.in/content/external-student-internship",
+      "eligibility": "Only Indian nationals are eligible. Online applications with biannual deadlines on 31 October and 31 March.",
+      "funding": "Unpaid — no stipend, remuneration, or financial assistance (per scheme).",
+      "deadline": "2027-03-31",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }, {
+      "id": "vssc-int-09",
+      "label": "VSSC INT-09 (May–July 2027)",
+      "status": "upcoming",
+      "officialUrl": "https://vsscinternship.vssc.gov.in/HRDD_LOGIN",
+      "eligibilityUrl": "https://www.isro.gov.in/InternshipAndProjects.html",
+      "eligibility": "Citizen of India with minimum 60% or CGPA 6.32. VSSC Thiruvananthapuram; internship in offline mode.",
+      "funding": "Unpaid — no stipend, remuneration, or financial assistance (per scheme).",
+      "opensAt": "2027-02-15T10:00:00+05:30",
+      "deadline": "2027-03-15T23:59:00+05:30",
+      "deadlineZone": "Asia/Kolkata",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }]
+  },
+  {
+    "id": "wbg-pioneers",
+    "title": "World Bank Group Pioneers",
+    "type": "Internship program",
+    "organizer": "World Bank Group",
+    "summary": "The World Bank Group's internship program for undergraduate and postgraduate students, with vacancy-specific tracks, funding, and locations.",
+    "rounds": [{
+      "id": "fall-2026-dime-reproducibility",
+      "label": "Fall/Winter 2026 — DIME Reproducibility",
+      "status": "closed",
+      "officialUrl": "https://www.worldbank.org/en/about/unit/unit-dec/impactevaluation/JobOpenings",
+      "eligibilityUrl": "https://www.worldbank.org/en/about/unit/unit-dec/impactevaluation/JobOpenings",
+      "eligibility": "Undergraduate and graduate students. These are unpaid internship opportunities; an academic credit or financial-support letter is required.",
+      "funding": "Unpaid (per DIME posting).",
+      "deadline": "2026-08-12T23:59:00Z",
+      "deadlineZone": "UTC",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }, {
+      "id": "fall-2026-dime-impact",
+      "label": "Fall/Winter 2026 — DIME Development Impact",
+      "status": "closed",
+      "officialUrl": "https://www.worldbank.org/en/about/unit/unit-dec/impactevaluation/JobOpenings",
+      "eligibilityUrl": "https://www.worldbank.org/en/about/unit/unit-dec/impactevaluation/JobOpenings",
+      "eligibility": "Undergraduate and graduate students. These are unpaid internship opportunities; an academic credit or financial-support letter is required.",
+      "funding": "Unpaid (per DIME posting).",
+      "deadline": "2026-08-12T23:59:00Z",
+      "deadlineZone": "UTC",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }, {
+      "id": "fall-2026-icsid",
+      "label": "Fall/Winter 2026 — ICSID",
+      "status": "closed",
+      "officialUrl": "https://icsid.worldbank.org/about/content/internships",
+      "eligibilityUrl": "https://icsid.worldbank.org/about/content/internships",
+      "eligibility": "Graduate program enrollment only. Applicants must hold or be able to obtain an F1 or G4 visa, or be U.S. citizens or residents. Washington DC.",
+      "funding": "Unpaid (per ICSID posting).",
+      "deadline": "2026-08-12T23:59:00Z",
+      "deadlineZone": "UTC",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }]
+  },
+  {
+    "id": "oist-research-internship",
+    "title": "OIST Research Internship",
+    "type": "Research program",
+    "organizer": "Okinawa Institute of Science and Technology",
+    "summary": "Short-term STEM research placements of 4–6 months in an OIST laboratory, with allowance, travel, and accommodation support.",
+    "rounds": [{
+      "id": "fall-2027",
+      "label": "Fall 2027 round",
+      "status": "needs-check",
+      "officialUrl": "https://www.oist.jp/admissions/research-internship/apply-research-internship",
+      "eligibilityUrl": "https://www.oist.jp/admissions/research-internship/apply-research-internship",
+      "eligibility": "Students in the last two years of a bachelor's degree, any year of a master's degree at institutions in Japan or overseas, or bachelor's and master's graduates. Current or graduated PhD students are not eligible.",
+      "allowance": "2,400 JPY per working day.",
+      "travel_support": "One direct round-trip air ticket (closest date to the term of placement).",
+      "accommodation_support": "Furnished accommodation on or off campus, funded by OIST or the research unit.",
+      "deadline": "2027-04-15T23:59:00+09:00",
+      "deadlineZone": "Asia/Tokyo",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }, {
+      "id": "spring-2027",
+      "label": "Spring 2027 round",
+      "status": "closed",
+      "officialUrl": "https://www.oist.jp/admissions/research-internship/apply-research-internship",
+      "eligibilityUrl": "https://www.oist.jp/admissions/research-internship/apply-research-internship",
+      "eligibility": "Students in the last two years of a bachelor's degree, any year of a master's degree at institutions in Japan or overseas, or bachelor's and master's graduates. Current or graduated PhD students are not eligible.",
+      "allowance": "2,400 JPY per working day.",
+      "travel_support": "One direct round-trip air ticket (closest date to the term of placement).",
+      "accommodation_support": "Furnished accommodation on or off campus, funded by OIST or the research unit.",
+      "deadline": "2026-10-15T23:59:00+09:00",
+      "deadlineZone": "Asia/Tokyo",
+      "lastCheckedAt": "2026-12-08T10:30:00Z"
+    }]
+  },
+  {
+    "id": "lfx-mentorship",
+    "title": "LFX Mentorship",
+    "type": "Open-source program",
+    "organizer": "The Linux Foundation",
+    "summary": "Mentored open-source projects with application windows and requirements published for each term in the official directory.",
+    "directoryUrl": "https://mentorship.linuxfoundation.org/programs",
+    "rounds": []
   }
 ]

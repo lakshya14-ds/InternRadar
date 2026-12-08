@@ -3,14 +3,13 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, SlidersHorizontal, X, Loader2, Briefcase, Zap, Sparkles, Bell, Check, Terminal, ExternalLink } from "lucide-react";
+import { Search, SlidersHorizontal, X, Loader2, Briefcase, Bell, Check, ExternalLink } from "lucide-react";
 import { subDays } from "date-fns";
 import { useSession } from "next-auth/react";
 import { internshipsApi, usersApi } from "@/lib/api";
 import { InternshipCard } from "@/components/internships/InternshipCard";
 import { FilterSidebar } from "@/components/internships/FilterSidebar";
-import { cn } from "@/lib/utils";
+import { cn, timeAgo } from "@/lib/utils";
 
 import type { Filters } from "@/components/internships/FilterSidebar";
 import type { Internship } from "@/types";
@@ -19,15 +18,15 @@ const DEFAULT_FILTERS: Filters = { category: "", source: "", remote: null, perio
 
 function InternshipCardSkeleton() {
   return (
-    <div className="bg-[#0a080f]/40 border border-white/5 rounded-2xl p-5 glass h-[260px] relative overflow-hidden shimmer-shimmer">
-      <div className="flex items-start justify-between mb-4">
-        <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/5" />
-        <div className="w-20 h-5 rounded-full bg-white/5" />
+    <div className="relative h-[260px] overflow-hidden rounded-2xl border border-line bg-surface p-5">
+      <div className="mb-4 flex items-start justify-between">
+        <div className="h-12 w-12 rounded-xl border border-line bg-raised" />
+        <div className="h-5 w-20 rounded-full bg-raised" />
       </div>
-      <div className="h-4 w-24 bg-white/5 rounded mb-2" />
-      <div className="h-6 w-48 bg-white/5 rounded mb-4" />
-      <div className="h-4 w-32 bg-white/5 rounded mb-4" />
-      <div className="mt-auto h-9 w-full bg-white/5 rounded-xl" />
+      <div className="mb-2 h-4 w-24 rounded bg-raised" />
+      <div className="mb-4 h-6 w-48 rounded bg-raised" />
+      <div className="mb-4 h-4 w-32 rounded bg-raised" />
+      <div className="mt-auto h-9 w-full rounded-xl bg-raised" />
     </div>
   );
 }
@@ -125,7 +124,7 @@ export default function InternshipsPage() {
     if (quickFilter === "mncs") {
       return internships.filter(item => item.company_type === "mnc" || item.company_type === "enterprise");
     }
-    if (quickFilter === "verified") {
+    if (quickFilter === "platforms") {
       return internships.filter(item => ["greenhouse", "lever", "ashby", "workday", "smartrecruiters", "icims", "taleo", "successfactors", "jobvite", "bamboohr", "yc", "wellfound", "simplify", "ripplematch", "handshake", "huzzle"].includes(item.source.toLowerCase()));
     }
     return internships;
@@ -151,19 +150,16 @@ export default function InternshipsPage() {
   const hasActiveFilters = filters.category || filters.source || filters.remote !== null || filters.period !== "all";
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto relative">
+    <div className="relative mx-auto max-w-7xl space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-electric-blue/10 border border-electric-blue/20 text-electric-blue text-xs font-semibold mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-electric-blue" /> Catalog Feed
-          </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white mb-0.5">Explore Internships</h1>
-          <p className="text-on-surface-variant text-xs font-semibold">
+          <h1 className="mb-0.5 text-2xl font-semibold tracking-tight text-ink md:text-3xl">Explore internships</h1>
+          <p className="text-xs font-medium text-mist">
             {filteredInternships.length > 0
               ? `${quickFilter === "all" ? totalOpportunities : filteredInternships.length} active opportunities found`
               : isLoading
-                ? "Analyzing ATS career portal data..."
+                ? "Loading internships…"
                 : "No opportunities found"}
           </p>
         </div>
@@ -172,46 +168,50 @@ export default function InternshipsPage() {
       {/* Search & Filter Bar */}
       <form onSubmit={handleSearch} className="flex gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-electric-blue/60" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by role name, employer keyword, or tech stack..."
-            className="w-full pl-11 pr-10 py-3 bg-[#0a0f34]/60 border border-border-glass rounded-xl text-xs placeholder:text-on-surface-variant/40 text-white focus:outline-none focus:border-electric-blue/40 glass"
+            placeholder="Search by role, employer, or tech stack"
+            aria-label="Search internships"
+            className="w-full rounded-xl border border-line bg-raised py-3 pl-11 pr-10 text-sm text-ink placeholder:text-faint"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-white"
+              aria-label="Clear search"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-faint hover:text-ink"
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
         <button
           type="submit"
-          className="px-5 py-3 bg-gradient-to-r from-electric-blue to-soft-violet hover:from-blue-600 hover:to-violet-600 text-white rounded-xl text-xs font-bold shadow-lg shadow-electric-blue/20 transition-all focus:outline-none"
+          className="rounded-xl bg-action px-5 py-3 text-xs font-semibold text-action-ink transition-colors hover:bg-[#9CC2FF]"
         >
-          Search Database
+          Search
         </button>
         <button
           type="button"
           onClick={() => setShowFilters(!showFilters)}
-          className={`px-3.5 py-3 rounded-xl text-xs font-bold border transition-all focus:outline-none ${
+          aria-expanded={showFilters}
+          aria-label="Toggle filters"
+          className={`rounded-xl border px-3.5 py-3 text-xs font-semibold transition-colors ${
             hasActiveFilters || showFilters
-              ? "bg-[#006eff]/10 border-electric-blue/30 text-electric-blue"
-              : "bg-[#0a0f34]/60 border-border-glass text-on-surface-variant hover:text-white"
+              ? "border-action/40 bg-action/10 text-action"
+              : "border-line bg-raised text-mist hover:text-ink"
           }`}
         >
-          <SlidersHorizontal className="w-4 h-4" />
+          <SlidersHorizontal className="h-4 w-4" />
         </button>
       </form>
 
       {/* Save Search Alert Panel */}
       {session?.accessToken && (hasActiveFilters || query) && (
-        <div className="bg-surface-container/20 border border-border-glass rounded-2xl p-4 glass relative z-20">
+        <div className="relative rounded-2xl border border-line bg-surface p-4">
           {!showSaveDialog ? (
             <button
               type="button"
@@ -219,9 +219,9 @@ export default function InternshipsPage() {
                 setShowSaveDialog(true);
                 setSaveName(query ? `Alerts for "${query}"` : "My Custom Alert");
               }}
-              className="inline-flex items-center gap-2 text-xs font-bold text-electric-blue hover:text-white transition-colors focus:outline-none"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-action transition-colors hover:text-ink"
             >
-              <Bell className="w-4 h-4" /> Save this search query & configure email alerts
+              <Bell className="h-4 w-4" /> Save this search and get email alerts
             </button>
           ) : (
             <form
@@ -247,52 +247,52 @@ export default function InternshipsPage() {
                   setIsSavingSearch(false);
                 }
               }}
-              className="flex flex-col sm:flex-row items-end sm:items-center gap-3 w-full"
+              className="flex w-full flex-col items-end gap-3 sm:flex-row sm:items-center"
             >
-              <div className="flex-1 w-full">
-                <label className="block text-[9px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 font-label-mono">Search Alert Title</label>
+              <div className="w-full flex-1">
+                <label className="mb-1.5 block text-xs font-medium text-ink">Search alert title</label>
                 <input
                   type="text"
                   required
                   value={saveName}
                   onChange={(e) => setSaveName(e.target.value)}
                   placeholder="e.g. Software engineering remote alerts"
-                  className="w-full px-3.5 py-2.5 bg-[#0a0f34]/60 border border-border-glass rounded-xl text-xs text-white focus:outline-none focus:border-electric-blue/40"
+                  className="w-full rounded-xl border border-line bg-raised px-3.5 py-2.5 text-xs text-ink placeholder:text-faint"
                 />
               </div>
               <div className="w-full sm:w-auto">
-                <label className="block text-[9px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 font-label-mono">Alert Frequency</label>
+                <label className="mb-1.5 block text-xs font-medium text-ink">Alert frequency</label>
                 <select
                   value={frequency}
                   onChange={(e) => setFrequency(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-[#0a0f34]/60 border border-border-glass rounded-xl text-xs text-white focus:outline-none focus:border-electric-blue/40 font-semibold"
+                  className="w-full rounded-xl border border-line bg-raised px-3 py-2.5 text-xs font-medium text-ink"
                 >
-                  <option value="instant">Instant Notification</option>
-                  <option value="daily">Daily Summary</option>
-                  <option value="weekly">Weekly Digest</option>
+                  <option value="instant">Instant notification</option>
+                  <option value="daily">Daily summary</option>
+                  <option value="weekly">Weekly digest</option>
                 </select>
               </div>
-              <div className="flex gap-2 w-full sm:w-auto shrink-0 justify-end mt-2 sm:mt-0">
+              <div className="mt-2 flex w-full shrink-0 justify-end gap-2 sm:mt-0 sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setShowSaveDialog(false)}
-                  className="px-4 py-2.5 border border-border-glass text-on-surface-variant hover:text-white rounded-xl text-xs font-semibold focus:outline-none"
+                  className="rounded-xl border border-line bg-raised px-4 py-2.5 text-xs font-semibold text-mist transition-colors hover:border-line-strong hover:text-ink"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingSearch || saveSuccess}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-electric-blue to-soft-violet hover:from-blue-600 hover:to-violet-600 text-white rounded-xl text-xs font-bold transition-all shadow-lg focus:outline-none"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-action px-4 py-2.5 text-xs font-semibold text-action-ink transition-colors hover:bg-[#9CC2FF] disabled:opacity-60"
                 >
                   {isSavingSearch ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : saveSuccess ? (
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="h-3.5 w-3.5" />
                   ) : (
-                    <Bell className="w-3.5 h-3.5" />
+                    <Bell className="h-3.5 w-3.5" />
                   )}
-                  {isSavingSearch ? "Saving..." : saveSuccess ? "Alert Configured!" : "Create Search Alert"}
+                  {isSavingSearch ? "Saving..." : saveSuccess ? "Alert configured" : "Create search alert"}
                 </button>
               </div>
             </form>
@@ -301,23 +301,24 @@ export default function InternshipsPage() {
       )}
 
       {/* Quick Filter Tabs */}
-      <div className="flex gap-2 pb-2 overflow-x-auto custom-scrollbar flex-wrap">
+      <div className="custom-scrollbar flex flex-wrap gap-2 overflow-x-auto pb-2">
         {[
-          { id: "all", label: "All Opportunities" },
-          { id: "added_today", label: "Added Today" },
-          { id: "ats", label: "Top ATS Openings" },
-          { id: "startups", label: "Startup Roles" },
-          { id: "iit_nit", label: "IITs / NITs Portal" },
+          { id: "all", label: "All opportunities" },
+          { id: "added_today", label: "Added today" },
+          { id: "ats", label: "Top ATS openings" },
+          { id: "startups", label: "Startup roles" },
+          { id: "iit_nit", label: "IITs / NITs portal" },
           { id: "mncs", label: "Tech MNCs" },
-          { id: "verified", label: "Verified Only" }
+          { id: "platforms", label: "Top platforms" }
         ].map((tab) => (
           <button
             key={tab.id}
             onClick={() => setQuickFilter(tab.id)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all focus:outline-none ${
+            aria-pressed={quickFilter === tab.id}
+            className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
               quickFilter === tab.id
-                ? "bg-gradient-to-r from-electric-blue to-soft-violet text-white shadow-md shadow-electric-blue/15"
-                : "bg-[#0a0f34]/60 border border-border-glass text-on-surface-variant hover:text-white"
+                ? "bg-action text-action-ink"
+                : "border border-line bg-raised text-mist hover:text-ink"
             }`}
           >
             {tab.label}
@@ -325,82 +326,64 @@ export default function InternshipsPage() {
         ))}
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-6 items-start relative">
+      <div className="relative flex flex-col items-start gap-6 lg:flex-row">
         {/* Filter Sidebar container */}
-        <AnimatePresence>
-          {showFilters && (
-            <motion.div
-              initial={{ opacity: 0, x: -15, width: 0 }}
-              animate={{ opacity: 1, x: 0, width: 230 }}
-              exit={{ opacity: 0, x: -15, width: 0 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className="shrink-0 bg-surface-container/20 border border-border-glass rounded-2xl p-5 glass w-full lg:w-[230px] sticky top-20 overflow-hidden"
-            >
-              <FilterSidebar filters={filters} onChange={setFilters} onReset={resetFilters} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {showFilters && (
+          <div className="sticky top-20 w-full shrink-0 overflow-hidden rounded-2xl border border-line bg-surface p-5 lg:w-[230px]">
+            <FilterSidebar filters={filters} onChange={setFilters} onReset={resetFilters} />
+          </div>
+        )}
 
         {/* Results Catalog */}
-        <div className="flex-1 min-w-0 w-full z-10">
+        <div className="z-10 min-w-0 w-full flex-1">
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
               {[...Array(6)].map((_, i) => (
                 <InternshipCardSkeleton key={i} />
               ))}
             </div>
           ) : !internships?.length ? (
-            <div className="flex flex-col items-center justify-center py-20 text-on-surface-variant bg-surface-container/20 border border-border-glass rounded-2xl glass text-center">
-              <Briefcase className="w-12 h-12 mb-4 opacity-20 text-electric-blue animate-pulse" />
-              <h3 className="text-white font-bold text-sm mb-1 font-headline-md">No Opportunities Found</h3>
-              <p className="text-xs text-on-surface-variant max-w-xs mb-6 font-semibold leading-relaxed">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-line bg-surface px-6 py-20 text-center">
+              <Briefcase className="mb-4 h-12 w-12 text-faint opacity-40" />
+              <h3 className="mb-1 text-sm font-semibold text-ink">No opportunities found</h3>
+              <p className="mb-6 max-w-xs text-xs font-medium leading-relaxed text-mist">
                 We couldn&apos;t locate any listings matching your queries. Adjust filters to search broader scopes.
               </p>
               {(hasActiveFilters || query) && (
                 <button
                   onClick={resetFilters}
-                  className="bg-electric-blue/10 border border-electric-blue/20 text-electric-blue font-bold text-xs px-5 py-2.5 rounded-xl hover:bg-electric-blue/25 transition-all focus:outline-none font-label-mono uppercase tracking-wider"
+                  className="rounded-xl border border-line bg-raised px-5 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong"
                 >
-                  Clear Filters & Search Query
+                  Clear filters and search
                 </button>
               )}
             </div>
           ) : (
             <>
-              <motion.div layout className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                <AnimatePresence mode="popLayout">
-                  {filteredInternships.map((internship, i) => (
-                    <motion.div
-                      key={internship._id || internship.external_id}
-                      layout
-                      initial={{ opacity: 0, scale: 0.98 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.25, delay: Math.min(0.015 * i, 0.2) }}
-                    >
-                      <InternshipCard 
-                        internship={internship} 
-                        onPreviewClick={() => setSelectedJob(internship)}
-                      />
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </motion.div>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {filteredInternships.map((internship) => (
+                  <InternshipCard
+                    key={internship._id || internship.external_id}
+                    internship={internship}
+                    onPreviewClick={() => setSelectedJob(internship)}
+                  />
+                ))}
+              </div>
 
               {hasNextPage && (
-                <div className="flex justify-center mt-8">
+                <div className="mt-8 flex justify-center">
                   <button
                     onClick={() => fetchNextPage()}
                     disabled={isFetchingNextPage}
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-electric-blue to-soft-violet hover:from-blue-600 hover:to-violet-600 text-white rounded-xl text-xs font-bold shadow-lg shadow-electric-blue/15 transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none"
+                    className="inline-flex items-center gap-2 rounded-xl bg-action px-6 py-3 text-xs font-semibold text-action-ink transition-colors hover:bg-[#9CC2FF] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isFetchingNextPage ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" /> Loading more roles…
+                        <Loader2 className="h-4 w-4 animate-spin" /> Loading more roles…
                       </>
                     ) : (
                       <>
-                        <Briefcase className="w-4 h-4" /> Load More Opportunities
+                        <Briefcase className="h-4 w-4" /> Load more opportunities
                       </>
                     )}
                   </button>
@@ -413,111 +396,117 @@ export default function InternshipsPage() {
 
       {/* Backdrop overlay for detail preview panel */}
       {selectedJob && (
-        <div 
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity duration-300"
+        <div
+          className="fixed inset-0 z-50 bg-black/70"
           onClick={() => setSelectedJob(null)}
         />
       )}
 
       {/* Side Preview Panel Drawer */}
-      <div 
+      <div
         className={cn(
-          "fixed top-0 right-0 h-full w-full md:w-[450px] bg-[#171c41]/95 backdrop-blur-3xl z-[60] border-l border-border-glass shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col",
+          "fixed right-0 top-0 z-[60] flex h-full w-full flex-col border-l border-line bg-surface shadow-2xl transition-transform duration-300 ease-out md:w-[450px]",
           selectedJob ? "translate-x-0" : "translate-x-full"
         )}
       >
         {selectedJob && (
-          <div className="flex flex-col h-full text-on-surface">
-            <div className="p-6 border-b border-border-glass flex items-center justify-between">
-              <h2 className="font-headline-md text-base font-bold text-white uppercase tracking-wider font-label-mono">Internship Details</h2>
-              <button 
+          <div className="flex h-full flex-col text-ink">
+            <div className="flex items-center justify-between border-b border-line p-6">
+              <h2 className="text-base font-semibold text-ink">Internship details</h2>
+              <button
                 onClick={() => setSelectedJob(null)}
-                className="text-on-surface-variant hover:text-white transition-colors focus:outline-none p-1 rounded-lg hover:bg-white/5"
+                aria-label="Close details"
+                className="rounded-lg p-1 text-mist transition-colors hover:bg-white/5 hover:text-ink"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
-            
-            <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-8 custom-scrollbar">
+
+            <div className="custom-scrollbar flex-1 space-y-8 overflow-y-auto p-6 md:p-8">
               <div className="flex items-center gap-5">
-                <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center p-3 shadow-xl border border-white/10 shrink-0 overflow-hidden">
-                  <img 
-                    src={selectedJob.company_logo || `https://logo.clearbit.com/${selectedJob.company.toLowerCase().replace(/[^a-z0-9]/g, "")}.com`} 
-                    alt="" 
-                    className="w-full h-full object-contain"
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-white p-3">
+                  <img
+                    src={selectedJob.company_logo || `https://logo.clearbit.com/${selectedJob.company.toLowerCase().replace(/[^a-z0-9]/g, "")}.com`}
+                    alt=""
+                    className="h-full w-full object-contain"
                     onError={(e) => {
                       const parent = (e.target as HTMLElement).parentElement;
                       if (parent) {
-                        parent.innerHTML = `<span class="text-xl font-black text-electric-blue">${selectedJob.company[0]?.toUpperCase() || "I"}</span>`;
-                        parent.className = "w-20 h-20 rounded-2xl bg-electric-blue/10 border border-electric-blue/20 flex items-center justify-center shrink-0 shadow-inner";
+                        parent.innerHTML = `<span class="text-xl font-bold text-action">${selectedJob.company[0]?.toUpperCase() || "I"}</span>`;
+                        parent.className = "w-20 h-20 rounded-2xl bg-action/10 border border-line flex items-center justify-center shrink-0";
                       }
                     }}
                   />
                 </div>
                 <div className="min-w-0">
-                  <h1 className="font-headline-lg text-lg text-white leading-tight font-bold">{selectedJob.title}</h1>
-                  <p className="text-electric-blue font-label-mono text-xs uppercase tracking-wider font-bold mt-1.5">{selectedJob.company}</p>
+                  <h1 className="text-lg font-semibold leading-tight text-ink">{selectedJob.title}</h1>
+                  <p className="mt-1.5 text-xs font-semibold text-action">{selectedJob.company}</p>
+                  <p className="mt-1 font-mono text-[11px] text-faint">{timeAgo(selectedJob.posted_at || selectedJob.scraped_at)}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-surface-container/60 px-4 py-3 rounded-xl border border-border-glass text-center">
-                  <p className="text-[10px] font-label-mono text-on-surface-variant/70 uppercase tracking-widest font-bold mb-1">Salary Range</p>
-                  <p className="text-xs font-extrabold text-white">{selectedJob.stipend || selectedJob.salary || "Undisclosed"}</p>
+                <div className="rounded-xl border border-line bg-raised px-4 py-3 text-center">
+                  <p className="mb-1 text-[11px] font-semibold text-faint">Compensation</p>
+                  <p className="text-xs font-semibold text-ink">{selectedJob.stipend || selectedJob.salary || "Undisclosed"}</p>
                 </div>
-                <div className="bg-surface-container/60 px-4 py-3 rounded-xl border border-border-glass text-center">
-                  <p className="text-[10px] font-label-mono text-on-surface-variant/70 uppercase tracking-widest font-bold mb-1">Duration</p>
-                  <p className="text-xs font-extrabold text-white">{selectedJob.duration || "12 Weeks / Co-op"}</p>
+                <div className="rounded-xl border border-line bg-raised px-4 py-3 text-center">
+                  <p className="mb-1 text-[11px] font-semibold text-faint">Duration</p>
+                  <p className="text-xs font-semibold text-ink">{selectedJob.duration || "Not specified"}</p>
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Terminal className="text-electric-blue w-4 h-4" />
-                  <h3 className="font-label-mono text-[10px] text-on-surface-variant uppercase tracking-widest font-bold">About the Role</h3>
+              {selectedJob.description ? (
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold text-faint">About the role</h3>
+                  <p className="text-sm font-medium leading-relaxed text-mist">
+                    {selectedJob.description}
+                  </p>
                 </div>
-                <p className="text-xs text-on-surface-variant leading-relaxed font-semibold">
-                  Join the {selectedJob.category || "Core Engineering"} team to build next-generation tech solutions. You will work directly with Senior Engineers on high-load infrastructure, scalable services, and responsive design systems.
-                </p>
-              </div>
+              ) : null}
 
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Zap className="text-soft-violet w-4 h-4" />
-                  <h3 className="font-label-mono text-[10px] text-on-surface-variant uppercase tracking-widest font-bold">Requirements</h3>
+              {selectedJob.skills?.length ? (
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold text-faint">Skills</h3>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {selectedJob.skills.map((skill) => (
+                      <li key={skill} className="rounded-md border border-line bg-raised px-2 py-0.5 text-[11px] font-semibold text-mist">
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="text-xs text-on-surface-variant leading-relaxed space-y-2.5 font-semibold">
-                  <li className="flex items-start gap-2.5">
-                    <span className="w-4.5 h-4.5 rounded-full bg-electric-blue/15 border border-electric-blue/20 flex items-center justify-center p-0.5 shrink-0 mt-0.5">
-                      <Check className="w-2.5 h-2.5 text-electric-blue stroke-[3px]" />
-                    </span>
-                    <span>Currently pursuing BS/MS in Computer Science or related engineering field</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="w-4.5 h-4.5 rounded-full bg-electric-blue/15 border border-electric-blue/20 flex items-center justify-center p-0.5 shrink-0 mt-0.5">
-                      <Check className="w-2.5 h-2.5 text-electric-blue stroke-[3px]" />
-                    </span>
-                    <span>Strong proficiency in languages like Go, Rust, Python, or TypeScript</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="w-4.5 h-4.5 rounded-full bg-electric-blue/15 border border-electric-blue/20 flex items-center justify-center p-0.5 shrink-0 mt-0.5">
-                      <Check className="w-2.5 h-2.5 text-electric-blue stroke-[3px]" />
-                    </span>
-                    <span>Basic knowledge of cloud environments, databases, and microservices architecture</span>
-                  </li>
-                </ul>
-              </div>
+              ) : null}
+
+              <dl className="space-y-3 text-sm">
+                <div>
+                  <dt className="text-xs font-semibold text-faint">Location</dt>
+                  <dd className="mt-0.5 font-medium text-mist">{selectedJob.location || "Not specified"}{selectedJob.remote ? " · Remote" : ""}</dd>
+                </div>
+                {selectedJob.employment_type ? (
+                  <div>
+                    <dt className="text-xs font-semibold text-faint">Employment type</dt>
+                    <dd className="mt-0.5 font-medium text-mist">{selectedJob.employment_type}</dd>
+                  </div>
+                ) : null}
+                {selectedJob.experience_level ? (
+                  <div>
+                    <dt className="text-xs font-semibold text-faint">Experience level</dt>
+                    <dd className="mt-0.5 font-medium text-mist">{selectedJob.experience_level}</dd>
+                  </div>
+                ) : null}
+              </dl>
             </div>
 
-            <div className="p-6 border-t border-border-glass bg-surface-container/30 flex gap-4">
-              <a 
+            <div className="flex gap-4 border-t border-line bg-surface p-6">
+              <a
                 href={selectedJob.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 py-3 bg-electric-blue hover:bg-blue-600 text-background rounded-xl font-label-mono text-xs font-bold text-center transition-all shadow-md shadow-electric-blue/20 hover:shadow-electric-blue/40 active:scale-[0.98] flex items-center justify-center gap-1.5"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-action py-3 text-center text-xs font-semibold text-action-ink transition-colors hover:bg-[#9CC2FF]"
               >
-                <span>Apply Now</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Apply now</span>
+                <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>

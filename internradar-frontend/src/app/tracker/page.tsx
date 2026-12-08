@@ -13,8 +13,8 @@ export default async function TrackerPage() {
 
   return (
     <PublicOpportunityLayout current="tracker">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Application tracker</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+      <h1 className="text-3xl font-medium tracking-tight text-ink sm:text-4xl">Application tracker</h1>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist sm:text-base">
         Your tracker is saved in this browser. Update the application stage here as you hear back or apply.
       </p>
       <TrackerList opportunities={opportunityAvailability(snapshot, now)} feedAvailable={snapshot !== null} now={now} />

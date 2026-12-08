@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { ExternalLink, MapPin, Bookmark, BookmarkCheck, Calendar, Sparkles, Building2, ChevronRight, Check } from "lucide-react";
-import { motion } from "framer-motion";
+import { ExternalLink, MapPin, Bookmark, ChevronRight } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { cn, timeAgo, getInternshipId, sourceLabel, categoryColor } from "@/lib/utils";
+import { cn, timeAgo, getInternshipId, sourceLabel } from "@/lib/utils";
 import { usersApi } from "@/lib/api";
 import { useAppStore } from "@/store/useStore";
 import type { Internship } from "@/types";
@@ -38,90 +36,82 @@ export function InternshipCard({ internship, compact, onPreviewClick }: Props) {
     },
   });
 
-  const matchPercent = internship.quality_score || (75 + Math.floor(Math.random() * 20));
+  const matchPercent = typeof internship.quality_score === "number" ? internship.quality_score : null;
 
   return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-      className="glass-card animated-border rounded-2xl p-6 relative group flex flex-col h-full border border-border-glass bg-surface-container/20 overflow-hidden"
+    <div
+      className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface p-6"
     >
-      <div className="flex justify-between items-start mb-5 gap-3">
+      <div className="mb-5 flex items-start justify-between gap-3">
         {internship.company_logo ? (
-          <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center p-2 shadow-inner border border-white/10 group-hover:scale-105 transition-transform duration-200 shrink-0 overflow-hidden">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-white p-2">
             <img
               src={internship.company_logo}
               alt={`${internship.company} Logo`}
-              className="w-full h-full object-contain"
+              className="h-full w-full object-contain"
               onError={(e) => {
                 const parent = (e.target as HTMLElement).parentElement;
                 if (parent) {
-                  parent.innerHTML = `<span class="text-xs font-black text-electric-blue">${internship.company[0]?.toUpperCase() || "I"}</span>`;
-                  parent.className = "w-12 h-12 rounded-xl bg-electric-blue/10 border border-electric-blue/20 flex items-center justify-center shrink-0 shadow-inner";
+                  parent.innerHTML = `<span class="text-xs font-bold text-action">${internship.company[0]?.toUpperCase() || "I"}</span>`;
+                  parent.className = "w-12 h-12 rounded-xl bg-action/10 border border-line flex items-center justify-center shrink-0";
                 }
               }}
             />
           </div>
         ) : (
-          <div className="w-12 h-12 rounded-xl bg-electric-blue/10 border border-electric-blue/20 flex items-center justify-center text-xs font-black text-electric-blue group-hover:scale-105 transition-transform duration-200 shrink-0 shadow-inner">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-action/10 text-xs font-bold text-action">
             {internship.company[0]?.toUpperCase() || "I"}
           </div>
         )}
 
-        <div className="flex flex-col items-end gap-2 shrink-0 z-20">
-          <div className="bg-tertiary-container/80 border border-soft-violet/30 px-2 py-0.5 rounded-md">
-            <span className="font-label-mono text-[9px] text-tertiary font-bold tracking-wider">MATCH {matchPercent}%</span>
+        {matchPercent !== null ? (
+          <div className="shrink-0 rounded-md border border-line bg-raised px-2 py-0.5">
+            <span className="font-mono text-[11px] font-semibold text-mist">Match {matchPercent}%</span>
           </div>
-          <div className="flex items-center gap-1 text-electric-blue">
-            <span className="w-3.5 h-3.5 rounded-full bg-electric-blue/15 border border-electric-blue/30 flex items-center justify-center p-0.5">
-              <Check className="w-2 h-2 text-electric-blue stroke-[3px]" />
-            </span>
-            <span className="font-label-mono text-[9px] uppercase tracking-wider font-semibold">Verified</span>
-          </div>
-        </div>
+        ) : null}
       </div>
 
-      <div className="flex-1 flex flex-col z-10 relative">
-        <h3 className="font-headline-md text-sm md:text-base text-white font-bold mb-1 group-hover:text-electric-blue transition-colors line-clamp-2 leading-snug">
+      <div className="relative flex flex-1 flex-col">
+        <h3 className="mb-1 line-clamp-2 text-sm font-semibold leading-snug text-ink md:text-base">
           {internship.title}
         </h3>
-        <p className="text-on-surface-variant font-body-md text-xs mb-5 uppercase tracking-wide font-semibold">
+        <p className="mb-5 text-xs font-medium text-mist">
           {internship.company}
         </p>
 
-        <div className="flex flex-wrap gap-2 mb-6">
-          <div className="flex items-center gap-1.5 bg-surface-container/60 px-2.5 py-1 rounded-lg border border-border-glass text-[10px] text-on-surface font-label-mono">
-            <MapPin className="w-3.5 h-3.5 text-on-surface-variant shrink-0" />
-            <span className="truncate max-w-[130px]">{internship.location || "Worldwide"}</span>
+        <div className="mb-6 flex flex-wrap gap-2">
+          <div className="flex items-center gap-1.5 rounded-lg border border-line bg-raised px-2.5 py-1 font-mono text-[11px] text-ink">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-faint" />
+            <span className="max-w-[130px] truncate">{internship.location || "Worldwide"}</span>
           </div>
           {(internship.stipend || internship.salary) && (
-            <div className="flex items-center gap-1.5 bg-surface-container/60 px-2.5 py-1 rounded-lg border border-border-glass text-[10px] text-on-surface font-label-mono">
-              <span className="text-[10px] text-on-surface-variant font-semibold shrink-0">$</span>
+            <div className="flex items-center gap-1.5 rounded-lg border border-line bg-raised px-2.5 py-1 font-mono text-[11px] text-ink">
+              <span className="shrink-0 text-[11px] font-semibold text-faint">$</span>
               <span className="truncate">{internship.stipend || internship.salary}</span>
             </div>
           )}
         </div>
 
         {!compact && (
-          <div className="flex flex-wrap gap-1.5 mb-5">
+          <div className="mb-5 flex flex-wrap gap-1.5">
             {internship.category && (
-              <span className="text-[8px] font-bold px-2 py-0.5 rounded-md bg-[#006eff]/10 text-electric-blue border border-electric-blue/20 tracking-wider uppercase">
+              <span className="rounded-md border border-line bg-raised px-2 py-0.5 text-[11px] font-semibold text-mist">
                 {internship.category}
               </span>
             )}
             {internship.funding_stage && (
-              <span className="text-[8px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 tracking-wider uppercase">
+              <span className="rounded-md border border-line bg-raised px-2 py-0.5 text-[11px] font-semibold text-mist">
                 {internship.funding_stage}
               </span>
             )}
-            <span className="text-[8px] font-bold px-2 py-0.5 rounded-md bg-white/5 text-muted-foreground border border-white/5 tracking-wider uppercase">
+            <span className="rounded-md border border-line bg-raised px-2 py-0.5 text-[11px] font-semibold text-mist">
               Via {sourceLabel(internship.source)}
             </span>
           </div>
         )}
 
-        <div className="mt-auto flex items-center justify-between pt-4 border-t border-border-glass relative z-20">
-          <span className="text-on-surface-variant font-label-mono text-[9px] uppercase tracking-wider font-semibold">
+        <div className="relative mt-auto flex items-center justify-between border-t border-line pt-4">
+          <span className="font-mono text-[11px] text-faint">
             {timeAgo(internship.posted_at || internship.scraped_at)}
           </span>
           <div className="flex items-center gap-2">
@@ -133,42 +123,43 @@ export function InternshipCard({ internship, compact, onPreviewClick }: Props) {
                   bookmarkMutation.mutate();
                 }}
                 className={cn(
-                  "p-1.5 rounded-lg border transition-all duration-200 focus:outline-none shrink-0",
+                  "shrink-0 rounded-lg border p-1.5 transition-colors",
                   saved
-                    ? "bg-[#006eff]/10 border-electric-blue/30 text-electric-blue hover:bg-[#006eff]/20"
-                    : "bg-white/5 border-transparent text-muted-foreground hover:text-foreground hover:bg-white/10"
+                    ? "border-action/40 bg-action/10 text-action"
+                    : "border-transparent text-faint hover:bg-white/5 hover:text-ink"
                 )}
                 aria-label="Bookmark Internship"
+                aria-pressed={saved}
               >
-                <Bookmark className={cn("w-3.5 h-3.5", saved && "fill-current")} />
+                <Bookmark className={cn("h-3.5 w-3.5", saved && "fill-current")} />
               </button>
             )}
             {onPreviewClick ? (
-              <button 
+              <button
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   onPreviewClick();
                 }}
-                className="text-electric-blue font-label-mono text-[10px] font-bold flex items-center gap-0.5 group/btn hover:text-white transition-colors"
+                className="group/btn flex items-center gap-0.5 text-xs font-semibold text-action transition-colors hover:text-ink"
               >
                 <span>Quick Preview</span>
-                <ChevronRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
+                <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5" />
               </button>
             ) : (
               <a
                 href={internship.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-electric-blue font-label-mono text-[10px] font-bold flex items-center gap-0.5 group/btn hover:text-white transition-colors"
+                className="flex items-center gap-1 text-xs font-semibold text-action transition-colors hover:text-ink"
               >
                 <span>Apply Now</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

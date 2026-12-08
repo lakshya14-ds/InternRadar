@@ -34,13 +34,13 @@ export default function SignupPage() {
   };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-sm">
-      <div className="glass rounded-2xl p-8">
-        <h1 className="text-2xl font-bold text-white mb-1">Create account</h1>
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="w-full max-w-sm">
+      <div className="rounded-2xl border border-line bg-surface p-8">
+        <h1 className="mb-1 text-2xl font-semibold text-ink">Create account</h1>
         <p className="text-muted-foreground text-sm mb-6">Start discovering internships today — it&apos;s free</p>
 
         {error && (
-          <div className="flex items-center gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm mb-4">
+          <div className="flex items-center gap-2 p-3 rounded-lg border border-risk/30 bg-risk/10 text-risk text-sm mb-4">
             <AlertCircle className="w-4 h-4 shrink-0" />
             {error}
           </div>
@@ -52,7 +52,7 @@ export default function SignupPage() {
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Rahul Sharma"
-                required className="w-full pl-10 pr-4 py-2.5 bg-muted/50 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all" />
+                required className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-line bg-raised text-sm text-ink placeholder:text-faint transition-colors" />
             </div>
           </div>
 
@@ -61,7 +61,7 @@ export default function SignupPage() {
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
-                required className="w-full pl-10 pr-4 py-2.5 bg-muted/50 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all" />
+                required className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-line bg-raised text-sm text-ink placeholder:text-faint transition-colors" />
             </div>
           </div>
 
@@ -70,12 +70,12 @@ export default function SignupPage() {
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Min. 8 characters"
-                required minLength={8} className="w-full pl-10 pr-4 py-2.5 bg-muted/50 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all" />
+                required minLength={8} className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-line bg-raised text-sm text-ink placeholder:text-faint transition-colors" />
             </div>
           </div>
 
           <button type="submit" disabled={loading}
-            className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white py-2.5 rounded-lg font-medium text-sm transition-colors">
+            className="w-full flex items-center justify-center gap-2 bg-action hover:bg-[#9CC2FF] disabled:opacity-50 text-action-ink py-2.5 rounded-lg font-medium text-sm transition-colors">
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             {loading ? "Creating account..." : "Create Account"}
           </button>
@@ -83,17 +83,17 @@ export default function SignupPage() {
 
         <div className="relative my-5">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-white/5"></div>
+            <div className="w-full border-t border-line"></div>
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-[#090514] px-2 text-muted-foreground">Or continue with</span>
+          <div className="relative flex justify-center text-xs">
+            <span className="bg-surface px-2 text-faint">Or continue with</span>
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
-          className="w-full flex items-center justify-center gap-2.5 bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 text-white py-2.5 rounded-lg font-medium text-sm transition-all duration-200"
+          className="w-full flex items-center justify-center gap-2.5 rounded-lg border border-line bg-raised py-2.5 text-sm font-medium text-ink transition-colors hover:border-line-strong"
         >
           <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -106,7 +106,7 @@ export default function SignupPage() {
 
         <p className="text-center text-sm text-muted-foreground mt-5">
           Already have an account?{" "}
-          <Link href="/login" className="text-indigo-400 hover:text-indigo-300 font-medium">Sign in</Link>
+          <Link href="/login" className="font-medium text-action hover:underline">Sign in</Link>
         </p>
       </div>
     </motion.div>

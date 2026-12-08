@@ -15,14 +15,7 @@ export function InternshipFilters({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <form ref={form} action="/internships" autoComplete="off" className="my-7 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
-      onChange={(event) => {
-        const field = event.target;
-        if ((field instanceof HTMLSelectElement && field.name === "mode") ||
-          (field instanceof HTMLInputElement && field.name === "india")) {
-          event.currentTarget.requestSubmit();
-        }
-      }}>
+    <form ref={form} action="/internships" role="search" aria-label="Filter internships" autoComplete="off" className="discovery-filter my-5 rounded-2xl p-4 md:my-6 md:p-5">
       {children}
     </form>
   );

@@ -62,5 +62,46 @@
     "careers_url": "https://wayground.com/home/careers",
     "board_url": "https://jobs.lever.co/Wayground",
     "cadence_hours": 24
+  },
+  {
+    "provider": "greenhouse",
+    "board": "instawork",
+    "employer": "Instawork",
+    "careers_url": "https://www.instawork.com/careers",
+    "board_url": "https://job-boards.greenhouse.io/instawork",
+    "cadence_hours": 24,
+    "internship_title_required": true
+  },
+  {
+    "provider": "greenhouse",
+    "board": "konovo",
+    "employer": "Konovo",
+    "careers_url": "https://konovo.com/careers/",
+    "board_url": "https://job-boards.greenhouse.io/konovo",
+    "cadence_hours": 24
+  },
+  {
+    "provider": "greenhouse",
+    "board": "zinnov",
+    "employer": "Zinnov",
+    "careers_url": "https://zinnov.com/careers/explore-opportunities/",
+    "board_url": "https://job-boards.greenhouse.io/zinnov",
+    "cadence_hours": 24
+  },
+  {
+    "provider": "ashby",
+    "board": "composio",
+    "employer": "Composio",
+    "careers_url": "https://composio.dev/",
+    "board_url": "https://jobs.ashbyhq.com/composio",
+    "cadence_hours": 24
+  },
+  {
+    "provider": "first-party",
+    "board": "pratham",
+    "employer": "Pratham",
+    "careers_url": "https://www.pratham.org/get-involved/job-opportunities/",
+    "board_url": "https://www.pratham.org/get-involved/internships/",
+    "cadence_hours": 24
   }
 ]

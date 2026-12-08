@@ -6,12 +6,22 @@ const origin = process.env.INTERNRADAR_TEST_ORIGIN ?? "http://localhost:5000";
 test("an unknown internship returns HTTP 404 with a valid snapshot", async () => {
   const feed = await fetch(new URL("/internships", origin));
   assert.equal(feed.status, 200);
-  assert.doesNotMatch(await feed.text(), /feed is temporarily unavailable/);
+  assert.doesNotMatch(await feed.text(), /Employer listings are temporarily unavailable/);
 
   const missingId = "f".repeat(32);
   const detail = await fetch(new URL(`/internships/${missingId}`, origin), { redirect: "manual" });
   assert.equal(detail.status, 404);
   await detail.body?.cancel();
+});
+
+test("active filter chips link to the same search minus one criterion", async () => {
+  const page = await fetch(new URL("/internships?q=engineer&mode=On-site", origin));
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /Remove “engineer” filter/);
+  assert.match(html, /href="\/internships\?mode=On-site"/);
+  assert.match(html, /Remove On-site filter/);
+  assert.match(html, /href="\/internships\?q=engineer"/);
 });
 
 for (const [status, id] of [

@@ -9,6 +9,7 @@ type Option = { label: string; value: string; aliases?: string[] };
 
 export function LocationDropdown({ options, value }: { options: Option[]; value: string }) {
   const id = useId();
+  const [selected, setSelected] = useState(value);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -18,11 +19,22 @@ export function LocationDropdown({ options, value }: { options: Option[]; value:
   const matches = options.filter((option) =>
     [option.label, ...(option.aliases ?? [])].some((term) => words.every((word) => locationSearchText(term).includes(word)))
   );
-  const label = options.find((option) => option.value === value)?.label ?? value;
+  const label = options.find((option) => option.value === selected)?.label ?? selected;
 
   useEffect(() => {
     if (active >= 0) list.current?.children.item(active)?.scrollIntoView({ block: "nearest" });
   }, [active]);
+
+  useEffect(() => {
+    const form = locationField.current?.form;
+    if (!form) return;
+    function resetLocation() {
+      setSelected(value);
+      setOpen(false);
+    }
+    form.addEventListener("reset", resetLocation);
+    return () => form.removeEventListener("reset", resetLocation);
+  }, [value]);
 
   function show() {
     if (open) return;
@@ -32,12 +44,7 @@ export function LocationDropdown({ options, value }: { options: Option[]; value:
   }
 
   function choose(option: Option) {
-    const field = locationField.current;
-    if (!field?.form) return;
-    field.value = option.value;
-    field.form.requestSubmit();
-    // Restore the applied location if the browser keeps this page in history.
-    field.value = value;
+    setSelected(option.value);
     setOpen(false);
   }
 
@@ -62,34 +69,34 @@ export function LocationDropdown({ options, value }: { options: Option[]; value:
   }
 
   return (
-    <div className="relative min-w-0 space-y-1.5 text-sm font-medium" onBlur={() => setOpen(false)}>
+    <div className="relative min-w-0 space-y-1 text-sm font-medium" onBlur={() => setOpen(false)}>
       <label htmlFor={id}>Location</label>
       <div className="relative">
-        <input ref={locationField} type="hidden" name="location" value={value} />
+        <input ref={locationField} type="hidden" name="location" value={selected} />
         <input
           id={id} role="combobox" type="text" autoComplete="off"
           aria-expanded={open} aria-autocomplete="list" aria-controls={`${id}-options`}
           aria-activedescendant={open && matches[active] ? `${id}-option-${active}` : undefined}
-          className="w-full rounded-lg border border-white/15 bg-[#141120] py-2.5 pl-3 pr-8 text-sm text-white"
+          className="discovery-field min-h-11 w-full rounded-lg py-2 pl-3 pr-8 text-base text-ink placeholder:text-mist md:text-sm"
           placeholder="Search locations"
           value={open ? query : label}
           onFocus={show} onClick={show} onKeyDown={handleKey}
           onChange={(event) => { setOpen(true); setQuery(event.target.value); setActive(0); }}
         />
-        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2.5 top-3 h-4 w-4 text-slate-300" />
+        <ChevronDown aria-hidden="true" strokeWidth={1.5} className="pointer-events-none absolute right-2 top-3.5 size-4 text-mist" />
       </div>
       <ul id={`${id}-options`} ref={list} role="listbox" aria-label="Locations" hidden={!open}
-        className="absolute inset-x-0 z-20 max-h-56 overflow-y-auto rounded-lg border border-white/15 bg-[#141120] py-1 shadow-lg">
+        className="absolute inset-x-0 z-20 max-h-56 overflow-y-auto rounded-lg border border-line bg-raised py-1 shadow-lg">
         {matches.map((option, index) => (
-          <li key={option.value} id={`${id}-option-${index}`} role="option" aria-selected={option.value === value}
-            className={`cursor-pointer px-3 py-2 text-slate-100 hover:bg-white/10 ${index === active ? "bg-blue-500/20" : ""} ${option.value === value ? "font-semibold text-blue-200" : ""}`}
+          <li key={option.value} id={`${id}-option-${index}`} role="option" aria-selected={option.value === selected}
+            className={`min-h-11 cursor-pointer break-words px-3 py-3 text-ink hover:bg-white/5 ${index === active ? "bg-action/15" : ""} ${option.value === selected ? "font-semibold text-action" : ""}`}
             onMouseDown={(event) => event.preventDefault()} onClick={() => choose(option)}>
             {option.label}
           </li>
         ))}
       </ul>
       {open && !matches.length ? (
-        <p role="status" className="absolute inset-x-0 z-20 rounded-lg border border-white/15 bg-[#141120] px-3 py-2 text-slate-300">No locations match</p>
+        <p role="status" className="absolute inset-x-0 z-20 rounded-lg border border-line bg-raised px-3 py-2 text-mist">No locations match</p>
       ) : null}
     </div>
   );

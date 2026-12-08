@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/useStore";
-import { motion } from "framer-motion";
+import { LiquidGlassBar } from "@/components/layout/LiquidGlassBar";
 
 const NAV = [
   { href: "/dashboard", label: "Command Center", icon: LayoutDashboard },
@@ -43,49 +43,43 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "fixed left-4 top-[4.5rem] bottom-4 z-30 flex flex-col rounded-2xl border bg-surface-container/60 backdrop-blur-2xl transition-all duration-300 overflow-hidden",
-        sidebarOpen ? "w-64 border-border-glass opacity-100 shadow-2xl shadow-blue-950/5" : "w-0 border-transparent opacity-0 pointer-events-none"
+        "glassbar fixed bottom-4 left-4 top-[4.5rem] z-30 flex flex-col overflow-hidden rounded-2xl border transition-opacity duration-200",
+        sidebarOpen ? "w-64 border-line opacity-100" : "pointer-events-none w-0 border-transparent opacity-0"
       )}
     >
+      <LiquidGlassBar frost={false} />
       {/* User Profile Card Header */}
-      <div className="px-4 pt-5 mb-4">
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
-          <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-electric-blue flex items-center justify-center bg-gradient-to-tr from-electric-blue to-soft-violet text-white font-black text-sm uppercase shrink-0 shadow-lg">
+      <div className="mb-4 px-4 pt-5">
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-raised p-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-action text-sm font-bold uppercase text-action-ink">
             {name[0] || "G"}
           </div>
           <div className="min-w-0">
-            <p className="font-label-mono text-[11px] font-bold text-on-surface truncate">{name}</p>
-            <p className="font-label-mono text-[9px] text-electric-blue uppercase tracking-widest font-semibold mt-0.5">Elite Tier</p>
+            <p className="truncate text-xs font-semibold text-ink">{name}</p>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto py-2 px-3 space-y-6 hide-scrollbar">
+      <div className="hide-scrollbar flex-1 space-y-6 overflow-y-auto px-3 py-2">
         <div>
-          <p className="text-[9px] font-bold text-muted-foreground/40 uppercase tracking-widest px-3 mb-2">Core Menu</p>
-          <nav className="space-y-1 relative">
+          <p className="mb-2 px-3 text-xs font-semibold text-faint">Core menu</p>
+          <nav className="relative space-y-1">
             {NAV.map((item) => {
               const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href) && !currentCategory);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200",
+                    "group relative flex items-center gap-2.5 rounded-lg border border-transparent px-3 py-2.5 text-xs font-semibold transition-colors",
                     active
-                      ? "text-electric-blue font-bold"
-                      : "text-muted-foreground hover:text-foreground hover:bg-white/[0.02]"
+                      ? "border-line bg-raised text-action shadow-[inset_2px_0_0_0_#82B4FF]"
+                      : "text-mist hover:bg-white/5 hover:text-ink"
                   )}
                 >
-                  {active && (
-                    <motion.div
-                      layoutId="activeSidebarGlow"
-                      className="absolute inset-0 bg-gradient-to-r from-electric-blue/10 to-transparent border-l-2 border-electric-blue rounded-xl"
-                      transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                    />
-                  )}
-                  <item.icon className={cn("w-4 h-4 shrink-0 relative z-10 transition-transform duration-200 group-hover:scale-110", active ? "text-electric-blue" : "text-muted-foreground group-hover:text-foreground")} />
-                  <span className="truncate relative z-10">{item.label}</span>
+                  <item.icon className={cn("relative z-10 h-4 w-4 shrink-0", active ? "text-action" : "text-faint group-hover:text-ink")} />
+                  <span className="relative z-10 truncate">{item.label}</span>
                 </Link>
               );
             })}
@@ -93,7 +87,7 @@ export function Sidebar() {
         </div>
 
         <div>
-          <p className="text-[9px] font-bold text-muted-foreground/40 uppercase tracking-widest px-3 mb-2">Verticals</p>
+          <p className="mb-2 px-3 text-xs font-semibold text-faint">Verticals</p>
           <nav className="space-y-0.5">
             {CATEGORIES_NAV.map((item) => {
               const categoryParam = item.href.split("category=")[1];
@@ -102,22 +96,16 @@ export function Sidebar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group relative flex items-center gap-3 px-3 py-2 rounded-xl text-[11px] font-semibold tracking-wide transition-all duration-150",
+                    "group relative flex items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-xs font-medium transition-colors",
                     active
-                      ? "text-electric-blue font-bold"
-                      : "text-muted-foreground hover:text-foreground hover:bg-white/[0.01]"
+                      ? "border-line bg-raised text-action shadow-[inset_2px_0_0_0_#82B4FF]"
+                      : "text-mist hover:bg-white/5 hover:text-ink"
                   )}
                 >
-                  {active && (
-                    <motion.div
-                      layoutId="activeCategoryGlow"
-                      className="absolute inset-0 bg-gradient-to-r from-electric-blue/5 to-transparent border-l border-electric-blue/60 rounded-xl"
-                      transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                    />
-                  )}
-                  <item.icon className={cn("w-3.5 h-3.5 shrink-0 relative z-10 transition-transform duration-200 group-hover:scale-110", active ? "text-electric-blue" : "text-muted-foreground group-hover:text-foreground")} />
-                  <span className="truncate relative z-10">{item.label}</span>
+                  <item.icon className={cn("relative z-10 h-4 w-4 shrink-0", active ? "text-action" : "text-faint group-hover:text-ink")} />
+                  <span className="relative z-10 truncate">{item.label}</span>
                 </Link>
               );
             })}
@@ -125,28 +113,19 @@ export function Sidebar() {
         </div>
       </div>
 
-      {/* Upgrade Banner Container */}
-      <div className="p-3 mx-3.5 rounded-2xl bg-[#006eff]/5 border border-electric-blue/20 mb-4 mt-auto">
-        <p className="font-label-mono text-[9px] font-bold text-electric-blue mb-1 uppercase tracking-widest">PRO ACCESS</p>
-        <p className="text-[10px] text-on-surface-variant mb-3 leading-relaxed">Get 3x more visibility with Priority Matching.</p>
-        <button className="w-full py-2 bg-electric-blue hover:bg-blue-600 text-background rounded-lg font-label-mono text-[10px] font-bold shadow-md shadow-electric-blue/20 hover:shadow-electric-blue/40 transition-all duration-200 active:scale-[0.98]">
-          Upgrade to Pro
-        </button>
-      </div>
-
       {/* Footer Settings & Logout */}
-      <div className="px-4 pb-4 border-t border-border-glass pt-2 space-y-1">
-        <Link href="/profile" className="flex items-center gap-3 text-on-surface-variant hover:text-on-surface transition-colors py-2 px-3 text-xs">
-          <HelpCircle className="w-3.5 h-3.5" />
-          <span className="font-label-mono text-[10px]">Help</span>
+      <div className="space-y-1 border-t border-line px-4 pb-4 pt-2">
+        <Link href="/profile" className="flex items-center gap-3 px-3 py-2 text-xs text-mist transition-colors hover:text-ink">
+          <HelpCircle className="h-4 w-4" />
+          <span>Help</span>
         </Link>
         {session && (
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="flex items-center gap-3 text-red-400/80 hover:text-red-400 transition-colors py-2 px-3 text-xs w-full text-left"
+            className="flex w-full items-center gap-3 px-3 py-2 text-left text-xs text-risk transition-colors hover:bg-white/5"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="font-label-mono text-[10px]">Logout</span>
+            <LogOut className="h-4 w-4" />
+            <span>Logout</span>
           </button>
         )}
       </div>

@@ -5,7 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Briefcase, Bookmark, LayoutDashboard, User, ArrowRight, CornerDownLeft, Command, Sparkles } from "lucide-react";
+import { Search, Briefcase, Bookmark, LayoutDashboard, User, ArrowRight, CornerDownLeft, Sparkles } from "lucide-react";
 import { internshipsApi } from "@/lib/api";
 import type { Internship } from "@/types";
 
@@ -116,11 +116,11 @@ export function CommandPalette() {
       {/* Visual indicator in layout */}
       <button
         onClick={() => setOpen(true)}
-        className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#120f18]/40 hover:bg-[#1c1826]/70 border border-white/5 hover:border-orange-500/20 hover:shadow-lg hover:shadow-orange-500/5 transition-all duration-300 text-xs text-muted-foreground select-none"
+        className="hidden select-none items-center gap-2 rounded-xl border border-line bg-raised px-3 py-1.5 text-xs text-mist transition-colors hover:border-line-strong md:flex"
       >
-        <Search className="w-3.5 h-3.5 text-orange-400/80" />
+        <Search className="h-3.5 w-3.5 text-faint" />
         <span>Search internship database...</span>
-        <kbd className="pointer-events-none inline-flex h-4 select-none items-center gap-0.5 rounded border border-white/10 bg-white/5 px-1.5 font-mono text-[9px] font-medium text-muted-foreground ml-4">
+        <kbd className="pointer-events-none ml-4 inline-flex h-4 select-none items-center gap-0.5 rounded border border-line bg-white/5 px-1.5 font-mono text-[9px] font-medium text-faint">
           <span className="text-[10px]">⌘</span>K
         </kbd>
       </button>
@@ -135,59 +135,59 @@ export function CommandPalette() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm"
+                    className="fixed inset-0 z-50 bg-black/70"
                   />
                 </Dialog.Overlay>
 
                 <Dialog.Content asChild>
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.98, y: -10 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.98, y: -10 }}
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.18, ease: "easeOut" }}
                     onKeyDown={handleKeyDown}
-                    className="fixed left-[50%] top-[15%] translate-x-[-50%] z-50 w-full max-w-lg overflow-hidden rounded-2xl border border-white/5 bg-[#0a080f] glass shadow-2xl focus:outline-none"
+                    className="fixed left-[50%] top-[15%] z-50 max-h-[70vh] w-full max-w-lg translate-x-[-50%] overflow-hidden rounded-2xl border border-line bg-raised shadow-2xl focus:outline-none"
                   >
                     <Dialog.Title className="sr-only">Search Dialog</Dialog.Title>
                     <Dialog.Description className="sr-only">
                       Search internships, companies, and roles
                     </Dialog.Description>
-                    <div className="flex items-center border-b border-white/5 px-4 py-3 bg-[#110e16]/50">
-                      <Search className="w-4 h-4 mr-3 text-orange-400" />
+                    <div className="flex items-center border-b border-line px-4 py-3">
+                      <Search className="mr-3 h-4 w-4 text-faint" />
                       <input
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search roles, tech stack, or hiring firms..."
-                        className="flex-1 bg-transparent border-0 text-sm placeholder:text-muted-foreground/60 focus:outline-none text-foreground"
+                        className="flex-1 border-0 bg-transparent text-sm text-ink placeholder:text-faint focus:outline-none"
                         autoFocus
                       />
-                      <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-0.5 rounded border border-white/10 bg-white/5 px-1.5 font-mono text-[9px] font-medium text-muted-foreground">
+                      <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-0.5 rounded border border-line bg-white/5 px-1.5 font-mono text-[9px] font-medium text-faint">
                         ESC
                       </kbd>
                     </div>
 
-                    <div ref={listRef} className="max-h-[360px] overflow-y-auto p-2 hide-scrollbar">
+                    <div ref={listRef} className="hide-scrollbar max-h-[360px] overflow-y-auto p-2">
                       {loading && (
-                        <div className="flex items-center justify-center py-10 text-muted-foreground text-xs gap-2">
+                        <div className="flex items-center justify-center gap-2 py-10 text-xs text-mist">
                           <motion.div
                             animate={{ rotate: 360 }}
                             transition={{ repeat: Infinity, ease: "linear", duration: 1 }}
-                            className="w-4 h-4 border-2 border-orange-500 border-t-transparent rounded-full"
+                            className="h-4 w-4 rounded-full border-2 border-action border-t-transparent"
                           />
                           <span>Searching listings...</span>
                         </div>
                       )}
 
                       {!loading && query && results.length === 0 && (
-                        <div className="text-center py-10 text-muted-foreground text-xs">
+                        <div className="py-10 text-center text-xs text-mist">
                           No matching internships found for &quot;{query}&quot;
                         </div>
                       )}
 
                       {!loading && query && results.length > 0 && (
                         <div className="space-y-1">
-                          <p className="text-[9px] font-bold text-muted-foreground/50 px-2 py-1.5 uppercase tracking-wider">
+                          <p className="px-2 py-1.5 text-xs font-semibold text-faint">
                             Opportunities
                           </p>
                           {results.map((item, idx) => {
@@ -197,26 +197,26 @@ export function CommandPalette() {
                                 key={item._id || item.id}
                                 onClick={() => handleSelectResult(item)}
                                 data-active={active}
-                                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-all ${
+                                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left transition-colors ${
                                   active
-                                    ? "bg-orange-500/10 border border-orange-500/20 text-orange-300"
-                                    : "border border-transparent hover:bg-white/[0.02] text-muted-foreground hover:text-foreground"
+                                    ? "border-line bg-action/15 text-ink"
+                                    : "border-transparent text-mist hover:bg-white/5 hover:text-ink"
                                 }`}
                               >
                                 <div className="flex items-center gap-3">
-                                  <div className="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-400 font-extrabold text-xs shrink-0">
+                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-action/15 text-xs font-bold text-action">
                                     {item.company.charAt(0).toUpperCase()}
                                   </div>
                                   <div className="min-w-0">
-                                    <p className="text-xs font-bold text-white truncate">
+                                    <p className="truncate text-xs font-semibold text-ink">
                                       {item.title}
                                     </p>
-                                    <p className="text-[10px] text-muted-foreground truncate mt-0.5">
+                                    <p className="mt-0.5 truncate text-[11px] text-faint">
                                       {item.company} &bull; {item.location}
                                     </p>
                                   </div>
                                 </div>
-                                {active && <CornerDownLeft className="w-3.5 h-3.5 text-orange-400 shrink-0 opacity-80" />}
+                                {active && <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-action opacity-80" />}
                               </button>
                             );
                           })}
@@ -226,8 +226,8 @@ export function CommandPalette() {
                       {!query && (
                         <div className="space-y-4">
                           <div>
-                            <p className="text-[9px] font-bold text-muted-foreground/50 px-2 py-1.5 uppercase tracking-wider">
-                              Quick Navigation
+                            <p className="px-2 py-1.5 text-xs font-semibold text-faint">
+                              Quick navigation
                             </p>
                             <div className="space-y-0.5">
                               {quickActions.map((action, idx) => {
@@ -237,20 +237,20 @@ export function CommandPalette() {
                                     key={action.href}
                                     onClick={() => handleNavigate(action.href)}
                                     data-active={active}
-                                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left transition-all ${
+                                    className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-colors ${
                                       active
-                                        ? "bg-orange-500/10 border border-orange-500/20 text-orange-300"
-                                        : "border border-transparent hover:bg-white/[0.02] text-muted-foreground hover:text-foreground"
+                                        ? "border-line bg-action/15 text-ink"
+                                        : "border-transparent text-mist hover:bg-white/5 hover:text-ink"
                                     }`}
                                   >
                                     <div className="flex items-center gap-3">
-                                      <action.icon className="w-4 h-4 text-orange-400 shrink-0" />
+                                      <action.icon className="h-4 w-4 shrink-0 text-faint" />
                                       <div>
-                                        <p className="text-xs font-bold text-gray-200">{action.label}</p>
-                                        <p className="text-[10px] text-muted-foreground mt-0.5">{action.desc}</p>
+                                        <p className="text-xs font-semibold text-ink">{action.label}</p>
+                                        <p className="mt-0.5 text-[11px] text-faint">{action.desc}</p>
                                       </div>
                                     </div>
-                                    {active && <ArrowRight className="w-3.5 h-3.5 text-orange-400" />}
+                                    {active && <ArrowRight className="h-3.5 w-3.5 text-action" />}
                                   </button>
                                 );
                               })}
@@ -258,8 +258,8 @@ export function CommandPalette() {
                           </div>
 
                           <div>
-                            <p className="text-[9px] font-bold text-muted-foreground/50 px-2 py-1.5 uppercase tracking-wider">
-                              Trending Filters
+                            <p className="px-2 py-1.5 text-xs font-semibold text-faint">
+                              Trending filters
                             </p>
                             <div className="space-y-0.5">
                               {trendingCategories.map((cat, idx) => {
@@ -270,20 +270,20 @@ export function CommandPalette() {
                                     key={cat.href}
                                     onClick={() => handleNavigate(cat.href)}
                                     data-active={active}
-                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-all ${
+                                    className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left transition-colors ${
                                       active
-                                        ? "bg-orange-500/10 border border-orange-500/20 text-orange-300"
-                                        : "border border-transparent hover:bg-white/[0.02] text-muted-foreground hover:text-foreground"
+                                        ? "border-line bg-action/15 text-ink"
+                                        : "border-transparent text-mist hover:bg-white/5 hover:text-ink"
                                     }`}
                                   >
                                     <div className="flex items-center gap-3">
-                                      <cat.icon className="w-4 h-4 text-amber-500 shrink-0" />
+                                      <cat.icon className="h-4 w-4 shrink-0 text-faint" />
                                       <div>
-                                        <p className="text-xs font-bold text-gray-200">{cat.label}</p>
-                                        <p className="text-[10px] text-muted-foreground mt-0.5">{cat.desc}</p>
+                                        <p className="text-xs font-semibold text-ink">{cat.label}</p>
+                                        <p className="mt-0.5 text-[11px] text-faint">{cat.desc}</p>
                                       </div>
                                     </div>
-                                    {active && <ArrowRight className="w-3.5 h-3.5 text-orange-400" />}
+                                    {active && <ArrowRight className="h-3.5 w-3.5 text-action" />}
                                   </button>
                                 );
                               })}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, X } from "lucide-react";
 import { LocationDropdown } from "@/components/internships/LocationDropdown";
 import { InternshipFilters } from "@/components/internships/InternshipFilters";
 import { locationParts } from "@/lib/location-filter";
@@ -10,12 +10,13 @@ import type { PublicInternship } from "@/lib/public-internships";
 import { HIMALAYAS_BROWSE_URL, HIMALAYAS_CREDIT_URL, eligibilityLabel, fetchHimalayasSection, openEmployerKeySet, openToIndia } from "@/lib/himalayas";
 import type { HimalayasJob } from "@/lib/himalayas";
 import { exploreSources } from "@/lib/sources";
+import { searchWithout } from "@/lib/internship-search";
+import type { SearchParams } from "@/lib/internship-search";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Browse internships | InternRadar" };
 
-type SearchParams = Record<string, string | string[] | undefined>;
-const control = "w-full rounded-lg border border-white/15 bg-[#141120] px-3 py-2.5 text-sm text-white";
+const control = "discovery-field min-h-11 w-full rounded-lg px-3 py-2 text-base text-ink placeholder:text-mist md:text-sm";
 
 function searchValue(params: SearchParams, key: string, maxLength = 100): string {
   const value = params[key];
@@ -93,115 +94,163 @@ export default async function InternshipsPage({ searchParams }: { searchParams: 
     a.title.localeCompare(b.title));
 
   const showRemote = (!mode || mode === "Remote") && (!location || "remote".includes(location.toLowerCase()));
+  const activeCriteria = [
+    ...(query ? [{ key: "q", label: `“${query}”` }] : []),
+    ...(location ? [{ key: "location", label: locationValue }] : []),
+    ...(mode ? [{ key: "mode", label: mode }] : []),
+    ...(indiaOnly ? [{ key: "india", label: "Open to applicants in India" }] : []),
+  ];
 
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Browse internships</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-        Search internships from official employer job boards in India and abroad.
+      <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[2.75rem]">Browse internships</h1>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mist sm:text-base">
+        Explore openings from employer job boards in India and abroad.
       </p>
-      {lastSuccess ? (
-        <p className="mt-2 text-sm text-slate-300">Latest successful employer refresh: <time dateTime={lastSuccess}>{publicDate(lastSuccess)}</time></p>
-      ) : null}
       {snapshot ? (
         <>
           <InternshipFilters>
-            <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_auto] sm:items-end">
-              <label className="space-y-1.5 text-sm font-medium">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1.25fr)] md:gap-4">
+              <label className="col-span-2 space-y-1 text-sm font-medium text-ink md:col-span-1">
                 <span>Keyword</span>
-                <input name="q" type="search" className={control} maxLength={100} defaultValue={query} placeholder="Role or employer" />
+                <input name="q" type="search" enterKeyHint="search" className={control} maxLength={100} defaultValue={query} placeholder="Role or employer" />
               </label>
               <LocationDropdown key={locationValue} options={locationOptions} value={locationValue} />
-              <label className="space-y-1.5 text-sm font-medium">
+              <label className="space-y-1 text-sm font-medium text-ink">
                 <span>Work mode</span>
                 <select name="mode" className={control} defaultValue={mode}>
                   <option value="">Any mode</option>
                   {workModes.map((value) => <option key={value}>{value}</option>)}
                 </select>
               </label>
-              <button className="rounded-lg bg-electric-blue px-5 py-2.5 text-sm font-bold text-background hover:bg-blue-400" type="submit">
+            </div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm leading-snug text-mist">
+                <input type="checkbox" name="india" value="1" defaultChecked={indiaOnly} className="size-4 shrink-0 accent-[#98e6d3]" />
+                Open to applicants in India
+              </label>
+              <button className="discovery-action min-h-11 grow rounded-lg px-6 text-sm font-semibold min-[380px]:grow-0" type="submit">
                 Search
               </button>
             </div>
-            <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm text-slate-200">
-              <input type="checkbox" name="india" value="1" defaultChecked={indiaOnly} className="h-4 w-4 accent-[#006eff]" />
-              Open to applicants in India
-            </label>
           </InternshipFilters>
+          {/* Plain anchors on purpose: the results page filters with full GET
+              requests (filter form, combobox), so chips reload the same way for
+              an instant URL update, loading state, scroll reset, and fresh form
+              defaults. Client-side same-route navigation was observed to stall
+              here (complete RSC payload received but never committed). */}
+          {activeCriteria.length ? (
+            <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Active filters">
+              {activeCriteria.map((criterion) => (
+                // eslint-disable-next-line @next/next/no-html-link-for-pages -- intentional full GET navigation, see note above
+                <a
+                  key={criterion.key}
+                  href={searchWithout(params, criterion.key)}
+                  aria-label={`Remove ${criterion.label} filter`}
+                  className="inline-flex min-h-9 max-w-full items-center gap-2 rounded-lg border border-white/15 bg-white/5 py-1 pl-3 pr-2 text-sm text-ink transition-colors hover:bg-white/10"
+                >
+                  <span className="truncate">{criterion.label}</span>
+                  <X aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0 text-mist" />
+                </a>
+              ))}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- intentional full GET navigation, see note above */}
+              <a href="/internships" className="inline-flex min-h-9 items-center rounded-sm px-2 text-sm text-mist underline underline-offset-4 hover:text-ink">Clear all</a>
+            </div>
+          ) : null}
           {matches.length ? (
             <>
-              <p className="mb-4 text-sm text-slate-300">{matches.length} open {matches.length === 1 ? "internship" : "internships"}</p>
-              <ul className="grid gap-4 md:grid-cols-2">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 className="text-base font-semibold tabular-nums text-ink">{matches.length} open {matches.length === 1 ? "internship" : "internships"}</h2>
+                {showRemote ? <HimalayasJump /> : null}
+              </div>
+              <ul className="grid gap-3 md:grid-cols-2 md:gap-4" aria-label="Employer internship results">
                 {matches.map((job) => (
-                  <li key={job.id} className="flex min-w-0 flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-5">
-                    <h2 className="text-lg font-semibold leading-snug">
-                      <Link href={`/internships/${job.id}`} prefetch={false} className="inline-flex gap-2 hover:text-blue-300">
+                  <li key={job.id} className="discovery-result relative flex min-w-0 flex-col rounded-xl p-4 md:p-5">
+                    <h3 className="break-words pr-7 text-lg font-semibold leading-snug">
+                      <Link href={`/internships/${job.id}`} prefetch={false} className="discovery-result-link text-ink hover:text-action">
                         {job.title}
-                        <ArrowUpRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-electric-blue" />
+                        <ArrowRight aria-hidden="true" strokeWidth={1.5} className="absolute right-4 top-5 size-4 text-mist md:right-5 md:top-6" />
                       </Link>
-                    </h2>
-                    <p className="text-sm text-slate-200">{job.employer} <span aria-hidden="true">·</span> {publicLocation(job)}</p>
-                    {job.work_mode ? <p className="text-sm text-slate-300">{job.work_mode}</p> : null}
-                    {job.stipend ? <p className="text-sm text-slate-300">{job.stipend}</p> : null}
-                    {job.compensation ? <p className="text-sm text-slate-300">{job.compensation}</p> : null}
-                    {job.deadline ? <p className="text-sm text-slate-300">Apply by <time dateTime={job.deadline_date || job.deadline}>{publicDeadline(job.deadline, job.deadline_date)}</time></p> : null}
-                    <p className="text-sm text-slate-300">{job.eligibility || "Eligibility not specified"}</p>
-                    {job.discovered_via === "weworkremotely" && job.attribution_url ? (
-                      <p className="text-sm text-slate-300">Discovered via <a href={job.attribution_url} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline">We Work Remotely</a></p>
-                    ) : null}
-                    <p className="mt-auto border-t border-white/10 pt-3 text-xs text-slate-300">
-                      {providerNames[job.provider]} <span aria-hidden="true">·</span> Link checked <time dateTime={job.last_verified_at}>{publicDate(job.last_verified_at)}</time>
-                    </p>
+                    </h3>
+                    <p className="mt-1 break-words text-sm font-medium text-ink">{job.employer}</p>
+                    <div className="mt-3 space-y-1 break-words pb-3 text-sm leading-snug text-mist">
+                      <p>{publicLocation(job)}{job.work_mode ? <><span aria-hidden="true"> · </span>{job.work_mode}</> : null}</p>
+                      <p>{job.eligibility || (isIndiaEligible(job) ? "Open to applicants in India" : "Eligibility not specified")}</p>
+                      {job.stipend ? <p>{job.stipend}</p> : null}
+                      {job.compensation ? <p>{job.compensation}</p> : null}
+                      {job.deadline ? <p className="font-medium text-deadline">Apply by <time dateTime={job.deadline_date || job.deadline}>{publicDeadline(job.deadline, job.deadline_date)}</time></p> : null}
+                      {job.discovered_via === "weworkremotely" && job.attribution_url ? (
+                        <p>Discovered via <a href={job.attribution_url} target="_blank" rel="noopener noreferrer" className="relative z-10 text-action underline underline-offset-4">We Work Remotely</a></p>
+                      ) : null}
+                    </div>
+                    <div className="mt-auto flex items-start gap-2 border-t border-white/10 pt-3 text-xs leading-relaxed text-mist">
+                      <Check aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0" />
+                      <p>Link checked <time className="tabular-nums" dateTime={job.last_verified_at}>{publicDate(job.last_verified_at)}</time> <span aria-hidden="true">·</span> {providerNames[job.provider]}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
             </>
           ) : (
-            <div className="rounded-xl border border-white/10 p-6">
-              <h2 className="font-semibold">{open.length ? "No internships match your search" : "No currently verified internships"}</h2>
-              {open.length ? <Link href="/internships" className="mt-2 inline-block text-sm text-blue-300 underline">Clear filters</Link> :
-                <p className="mt-2 text-sm text-slate-300">Check back after the next feed refresh.</p>}
+            <div className="discovery-result rounded-xl p-5">
+              <h2 className="font-semibold text-ink">{open.length ? "No employer listings match these filters" : "No currently verified employer listings"}</h2>
+              {open.length ? (
+                <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+                  {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- intentional full GET navigation */}
+                  <a href="/internships" className="text-action underline underline-offset-4">Clear filters</a>
+                  <Link href="/programs" className="text-action underline underline-offset-4">Browse programs</Link>
+                  {showRemote ? <HimalayasJump /> : null}
+                </div>
+              ) : <p className="mt-2 text-sm text-mist">Check back after the next feed refresh. {showRemote ? <HimalayasJump /> : <Link href="/programs" className="text-action underline underline-offset-4">Browse programs</Link>}</p>}
             </div>
           )}
           {snapshot.sources?.length ? (
-            <section aria-label="Employer source status" className="mt-10">
-              <h2 className="text-lg font-semibold">Source status</h2>
-              <ul className="mt-3 grid gap-3 text-xs text-slate-300 sm:grid-cols-2">
+            <details className="discovery-result group mt-8 rounded-xl">
+              <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-4 py-3 [&::-webkit-details-marker]:hidden">
+                <span className="text-sm font-medium text-ink">Employer source status</span>
+                {lastSuccess ? <span className="text-xs text-mist">Last refresh <time className="tabular-nums" dateTime={lastSuccess}>{publicDate(lastSuccess)}</time></span> : null}
+                <ChevronDown aria-hidden="true" strokeWidth={1.5} className="ml-auto size-4 shrink-0 text-mist group-open:rotate-180" />
+              </summary>
+              <ul className="grid gap-x-6 border-t border-white/10 px-4 sm:grid-cols-2" aria-label="Employer source checks">
                 {snapshot.sources.map((source) => (
-                  <li key={`${source.provider}/${source.board}`} className="rounded-xl border border-white/10 p-4">
-                    <p className="text-sm font-semibold text-white">
-                      {source.employer} <span aria-hidden="true">·</span> {source.outcome === "success" ? "Live" : "Issue"}
+                  <li key={`${source.provider}/${source.board}`} className="min-w-0 break-words border-b border-white/10 py-3 last:border-b-0">
+                    <p className="text-sm font-semibold text-ink">
+                      {source.employer} <span className="font-normal text-mist">· {source.outcome === "success" ? "Check completed" : "Refresh failed"}</span>
                     </p>
-                    <p className="mt-1">
+                    <p className="mt-1 text-xs tabular-nums text-mist">
                       Checked <time dateTime={source.checked_at}>{publicDate(source.checked_at)}</time>
                       {source.last_success_at ? <> · Last success <time dateTime={source.last_success_at}>{publicDate(source.last_success_at)}</time></> : null}
                     </p>
-                    <p className="mt-1">
+                    <p className="mt-1 text-xs tabular-nums text-mist">
                       {source.fetched} fetched · {source.candidates ?? 0} internship candidates · {source.accepted} verified
                     </p>
-                    {source.error ? <p className="mt-1">Error: {source.error}</p> : null}
+                    {source.error ? <p className="mt-1 text-xs text-mist">Error: {source.error}</p> : null}
                   </li>
                 ))}
               </ul>
-            </section>
+            </details>
           ) : null}
         </>
       ) : (
-        <p className="mt-8 rounded-xl border border-white/10 p-5 text-slate-200">The internship feed is temporarily unavailable. Please try again later.</p>
+        <div className="discovery-result mt-5 rounded-xl p-5">
+          <h2 className="font-semibold text-ink">Employer listings are temporarily unavailable</h2>
+          <p className="mt-2 text-sm text-mist">Please try again later. You can still <Link href="/programs" className="text-action underline underline-offset-4">browse programs</Link>.</p>
+          {showRemote ? <p className="mt-2"><HimalayasJump /></p> : null}
+        </div>
       )}
 
-      <section aria-label="Explore more internship sources" className="mt-12">
-        <h2 className="text-2xl font-bold tracking-tight">Explore more internship sources</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
-          More places to look. Portal links open the platform directly and are never counted as verified listings.
+      <section aria-labelledby="internship-sources-title" className="mt-10">
+        <h2 id="internship-sources-title" className="text-xl font-medium tracking-tight text-ink">More places to look</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mist">
+          These links open other internship platforms. Their listings are separate from the results above.
         </p>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
           {exploreSources.map((source) => (
-            <li key={source.name} className="flex min-w-0 flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-5">
-              <h3 className="font-semibold">{source.name}</h3>
-              <p className="text-sm text-slate-300">{source.blurb}</p>
-              <a href={source.href} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex items-center gap-2 pt-2 text-sm font-semibold text-blue-300 hover:underline">
-                {source.linkLabel} <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            <li key={source.name} className="min-w-0 border-t border-white/15 py-4">
+              <h3 className="text-[15px] font-semibold text-ink">{source.name}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-mist">{source.blurb}</p>
+              <a href={source.href} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-9 items-center gap-2 text-sm font-medium text-action underline-offset-4 hover:underline">
+                {source.linkLabel} <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0" />
               </a>
             </li>
           ))}
@@ -209,11 +258,21 @@ export default async function InternshipsPage({ searchParams }: { searchParams: 
       </section>
 
       {showRemote ? (
-        <Suspense fallback={<p role="status" className="mt-10 text-sm text-slate-300">Loading remote internships via Himalayas…</p>}>
-          <HimalayasResults employerKeys={openEmployerKeySet(open)} words={words} indiaOnly={indiaOnly} />
-        </Suspense>
+        <div id="himalayas-internships" tabIndex={-1} className="mt-10 scroll-mt-4 rounded-sm">
+          <Suspense fallback={<p role="status" className="text-sm text-mist">Loading remote internships via Himalayas…</p>}>
+            <HimalayasResults employerKeys={openEmployerKeySet(open)} words={words} indiaOnly={indiaOnly} />
+          </Suspense>
+        </div>
       ) : null}
     </>
+  );
+}
+
+function HimalayasJump() {
+  return (
+    <a href="#himalayas-internships" className="inline-flex items-center gap-1 rounded-sm text-sm text-action underline underline-offset-4">
+      Remote listings via Himalayas <ArrowDown aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0" />
+    </a>
   );
 }
 
@@ -225,45 +284,38 @@ async function HimalayasResults({ employerKeys, words, indiaOnly }: {
   const himalayas = await fetchHimalayasSection(employerKeys);
   const himalayasMatches = himalayas.jobs.filter((job) => matchesHimalayas(job, words, indiaOnly));
   return (
-    <section aria-label="Remote internships via Himalayas" className="mt-10">
-      <h2 className="text-2xl font-bold tracking-tight">Remote internships via Himalayas</h2>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
-        Sourced from <a href={HIMALAYAS_CREDIT_URL} target="_blank" rel="noopener noreferrer" className="text-blue-300 underline">Himalayas</a> via
-        their official remote jobs API. Applications go through the provider&apos;s application link.
+    <section aria-labelledby="himalayas-title">
+      <h2 id="himalayas-title" className="text-xl font-medium tracking-tight text-ink">Remote internships via Himalayas</h2>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mist">
+        These listings come from <a href={HIMALAYAS_CREDIT_URL} target="_blank" rel="noopener noreferrer" className="text-action underline underline-offset-4">Himalayas</a>. Check each listing for where you can apply from.
       </p>
       {himalayas.status.state === "ok" ? (
         <>
-          <p className="mb-4 mt-4 text-sm text-slate-300">
-            {himalayasMatches.length} remote {himalayasMatches.length === 1 ? "internship" : "internships"} via Himalayas
-          </p>
           {himalayasMatches.length ? (
-            <ul className="grid gap-4 md:grid-cols-2">
+            <ul className="mt-4 grid gap-3 md:grid-cols-2 md:gap-4">
               {himalayasMatches.map((job) => (
-                <li key={job.key} className="flex min-w-0 flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-5">
-                  <h3 className="text-lg font-semibold leading-snug">{job.title}</h3>
-                  <p className="text-sm text-slate-200">{job.company} <span aria-hidden="true">·</span> Remote</p>
-                  {job.excerpt ? <p className="text-sm text-slate-300">{job.excerpt}</p> : null}
-                  <p className="text-sm text-slate-300">{eligibilityLabel(job)}</p>
-                  <p className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
-                    <a href={job.applicationLink} className="inline-flex items-center gap-2 rounded-lg bg-electric-blue px-4 py-2 text-sm font-bold text-background hover:bg-blue-400">
-                      Apply via Himalayas <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                <li key={job.key} className="discovery-result flex min-w-0 flex-col gap-2 break-words rounded-xl p-4 md:p-5">
+                  <h3 className="text-lg font-semibold leading-snug text-ink">{job.title}</h3>
+                  <p className="text-sm text-mist">{job.company} <span aria-hidden="true">·</span> Remote</p>
+                  {job.excerpt ? <p className="text-sm leading-relaxed text-mist">{job.excerpt}</p> : null}
+                  <p className="text-sm text-mist">{eligibilityLabel(job)}</p>
+                  <p className="mt-auto border-t border-white/10 pt-2">
+                    <a href={job.applicationLink} className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-medium text-action underline underline-offset-4 hover:text-ink">
+                      Apply via Himalayas <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-4" />
                     </a>
-                    <span className="text-xs text-slate-300">via Himalayas</span>
                   </p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="rounded-xl border border-white/10 p-5 text-sm text-slate-300">No Himalayas internships match the current filters.</p>
+            <p className="discovery-result mt-4 rounded-xl p-4 text-sm text-mist">No Himalayas internships match the current filters.</p>
           )}
         </>
       ) : (
-        <div className="mt-4 rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-slate-200">
-            Himalayas listings are unavailable right now{himalayas.status.error ? ` (${himalayas.status.error})` : ""}.
-          </p>
-          <a href={HIMALAYAS_BROWSE_URL} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-blue-300 hover:underline">
-            Browse on Himalayas <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+        <div className="discovery-result mt-4 rounded-xl p-4">
+          <p className="text-sm text-mist">Himalayas listings are temporarily unavailable here.</p>
+          <a href={HIMALAYAS_BROWSE_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-9 items-center gap-2 text-sm font-medium text-action underline underline-offset-4">
+            Browse on Himalayas <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-4" />
           </a>
         </div>
       )}

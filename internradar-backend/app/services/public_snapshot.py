@@ -12,9 +12,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import AwareDatetime, Field, model_validator
 
+from app.connectors.first_party import (
+    configured_board, hub_posting_links, normalize_link, verify_first_party,
+)
 from app.connectors.public_boards import (
     Board, Posting, Provider, PublicModel, fetch_board, india_eligibility, load_boards,
     normalize, posting_route,
@@ -44,6 +48,7 @@ class Listing(Posting):
     employer: str
     source_url: str
     final_destination: str
+    posting_url: str | None = None
     application_status: Literal["open", "closed"]
     verification_status: Literal["verified", "unverified"]
     evidence: str
@@ -61,6 +66,11 @@ class Listing(Posting):
         for url in (self.detail_url, self.source_url, self.application_url, self.final_destination):
             if not posting_route(self.provider, self.board, self.posting_id, url):
                 raise ValueError("listing URLs must identify the exact posting")
+        if self.provider == "first-party" and (
+            not self.posting_url
+            or posting_route(self.provider, self.board, self.posting_id, self.posting_url) != "Detail"
+        ):
+            raise ValueError("first-party listings need their canonical posting link")
         if (self.discovered_via is None) != (self.attribution_url is None):
             raise ValueError("discovery credit needs both a source and a URL")
         if self.discovered_via is not None:
@@ -137,6 +147,81 @@ def update_previous(previous: Listing, result: Verification, now: datetime, seen
     })
 
 
+def refresh_first_party_board(board: Board, listings: dict, last_success: dict, fetch, clock, audit) -> SourceHealth:
+    """Re-verify reviewed first-party listings; never create listings."""
+    rejections: Counter[str] = Counter()
+    accepted = 0
+    fetched = 0
+    error = None
+    if not configured_board(board):
+        error = "first-party board has no reviewed host rules"
+        hub_links: set[str] = set()
+    else:
+        try:
+            hub_links = hub_posting_links(board, fetch)
+        except (RequestFailed, ValueError, AttributeError, TypeError) as failure:
+            error = str(failure) if isinstance(failure, RequestFailed) else "malformed hub response"
+            hub_links = set()
+    candidates = 0
+    if error is None:
+        checked = clock()
+        fetched = len(hub_links)
+        last_success[board.key] = checked
+        known = {key: item for key, item in listings.items() if (item.provider, item.board) == board.key}
+        known_urls = {normalize_link(item.detail_url) for item in known.values()}
+        hub_urls = {normalize_link(link) for link in hub_links}
+        for key, item in known.items():
+            if normalize_link(item.detail_url) not in hub_urls:
+                listings[key] = update_previous(
+                    item, Verification("closed", "absent from a complete hub fetch"), checked, False,
+                )
+                continue
+            candidates += 1
+            result = (Verification("closed", "employer deadline passed")
+                      if item.deadline and item.deadline <= clock() else verify_first_party(board, item, fetch))
+            now = clock()
+            if result.outcome != "verified" or not result.final_url:
+                rejections[result.evidence] += 1
+                updated = update_previous(item, result, now, True)
+                if urlsplit(item.final_destination).hostname == "forms.gle":
+                    # A legacy short link was never checked as a public form.
+                    updated = updated.model_copy(update={"verification_status": "unverified"})
+                listings[key] = updated
+                continue
+            accepted += 1
+            listings[key] = item.model_copy(update={
+                "last_seen_at": checked,
+                "last_checked_at": now,
+                "last_check_outcome": "verified",
+                "evidence": result.evidence,
+                "final_destination": result.final_url,
+                "application_status": "open",
+                "verification_status": "verified",
+                "last_verified_at": now,
+                "closed_at": None,
+            })
+            audit(f"  {item.posting_id} HTTP {result.http_status} {result.final_url} ({result.evidence})")
+        fresh = sorted(link for link in hub_links if normalize_link(link) not in known_urls)
+        if fresh:
+            rejections["awaiting manual review"] += len(fresh)
+            for link in fresh:
+                audit(f"  unreviewed first-party posting (not published): {link}")
+    report = SourceHealth(
+        **board.model_dump(), feed_url=board.feed_url, checked_at=clock(),
+        last_success_at=last_success.get(board.key),
+        outcome="error" if error else "success", fetched=fetched, accepted=accepted,
+        candidates=candidates,
+        rejections=dict(rejections), error=error,
+    )
+    audit(
+        f"{board.provider}/{board.board}: {report.outcome}, fetched={fetched}, "
+        f"candidates={report.candidates}, accepted={accepted}, "
+        f"rejected={json.dumps(report.rejections, sort_keys=True)}"
+        + (f", error={error}" if error else "")
+    )
+    return report
+
+
 def refresh(boards: list[Board], previous: Snapshot | None, fetch=get, clock=lambda: datetime.now(UTC), audit=print) -> Snapshot:
     listings = {item.id: item for item in previous.listings} if previous else {}
     last_success = {(item.provider, item.board): item.last_success_at for item in previous.sources} if previous else {}
@@ -148,6 +233,9 @@ def refresh(boards: list[Board], previous: Snapshot | None, fetch=get, clock=lam
             listings[key] = update_previous(item, Verification("rejected", "board is no longer reviewed"), clock(), False)
 
     for board in boards:
+        if board.provider == "first-party":
+            health.append(refresh_first_party_board(board, listings, last_success, fetch, clock, audit))
+            continue
         rejections: Counter[str] = Counter()
         accepted = 0
         fetched = 0
@@ -347,6 +435,7 @@ def eligibility_counts(snapshot: Snapshot, now: datetime) -> dict[str, int]:
         item for item in snapshot.listings
         if item.application_status == "open"
         and item.verification_status == "verified"
+        and (item.provider != "first-party" or urlsplit(item.final_destination).hostname == "docs.google.com")
         and timedelta(0) <= now - item.last_verified_at < timedelta(hours=48)
         and (item.deadline is None or item.deadline > now)
     ]
@@ -358,9 +447,27 @@ def eligibility_counts(snapshot: Snapshot, now: datetime) -> dict[str, int]:
     }
 
 
+def merge_reviewed_baseline(previous: Snapshot | None, reviewed: Snapshot) -> Snapshot:
+    """Carry checked-in manual reviews forward when a workflow restores cached data."""
+    if previous is None:
+        return reviewed
+    listings = {item.id: item for item in previous.listings}
+    for item in reviewed.listings:
+        if item.provider != "first-party":
+            continue
+        cached = listings.get(item.id)
+        if cached is None or item.last_checked_at > cached.last_checked_at:
+            listings[item.id] = item
+    return previous.model_copy(update={
+        "generated_at": max(previous.generated_at, reviewed.generated_at),
+        "listings": list(listings.values()),
+    })
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, default=DEFAULT_SNAPSHOT)
+    parser.add_argument("--reviewed-baseline", type=Path, help="carry manual reviews forward from a checked-in snapshot")
     parser.add_argument("--audit", action="store_true", help="check live boards without writing the snapshot")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--metrics", action="store_true", help="count currently usable opportunities in the local snapshot")
@@ -381,6 +488,11 @@ def main() -> int:
             args.snapshot.parent.mkdir(parents=True, exist_ok=True)
             with publication_lock(args.snapshot):
                 previous = read_snapshot(args.snapshot)
+                if args.reviewed_baseline:
+                    reviewed = read_snapshot(args.reviewed_baseline)
+                    if reviewed is None:
+                        raise ValueError("reviewed baseline does not exist")
+                    previous = merge_reviewed_baseline(previous, reviewed)
                 snapshot = refresh(load_boards(), previous)
                 publish(args.snapshot, snapshot)
             print(f"Published {len(snapshot.listings)} listings to {args.snapshot.name}")

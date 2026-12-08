@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import {
-  RefreshCw, CheckCircle2, AlertCircle, Loader2,
+  CheckCircle2, AlertCircle, Loader2,
   Zap, ChevronDown, ChevronUp, Clock, Server, Play, Check, Database, Activity
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -66,11 +66,11 @@ function ConnectorCard({ name, result, isCurrent }: {
   isCurrent: boolean;
 }) {
   const getBadgeStyle = () => {
-    if (isCurrent) return "bg-orange-500/10 border-orange-500/30 text-orange-400";
-    if (result?.circuit_breaker_state === "open") return "bg-red-500/10 border-red-500/20 text-red-400";
-    if (result?.status === "done") return "bg-emerald-500/10 border-emerald-500/20 text-emerald-400";
-    if (result?.status === "error") return "bg-red-500/10 border-red-500/20 text-red-400";
-    return "bg-white/5 border-white/5 text-muted-foreground/60";
+    if (isCurrent) return "bg-action/10 border-action/30 text-action";
+    if (result?.circuit_breaker_state === "open") return "bg-risk/10 border-risk/30 text-risk";
+    if (result?.status === "done") return "bg-ok/10 border-ok/30 text-ok";
+    if (result?.status === "error") return "bg-risk/10 border-risk/30 text-risk";
+    return "bg-white/5 border-line text-faint";
   };
 
   const getBadgeText = () => {
@@ -82,82 +82,80 @@ function ConnectorCard({ name, result, isCurrent }: {
   };
 
   return (
-    <motion.div
-      layout
+    <div
       className={cn(
-        "relative rounded-2xl border p-4 bg-[#0a080f] glass transition-all duration-300 flex flex-col justify-between min-h-[145px] overflow-hidden",
-        isCurrent ? "border-orange-500/30 ring-1 ring-orange-500/10 shadow-lg shadow-orange-500/5" : "border-white/5 hover:border-white/10"
+        "relative flex min-h-[145px] flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface p-4 transition-colors",
+        isCurrent ? "border-action/40" : "hover:border-line-strong"
       )}
     >
-      {/* Pulse effect for active scans */}
       {isCurrent && (
-        <div className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-orange-500 animate-ping" />
+        <div className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-action" />
       )}
 
       {/* Top Row: Logo & Status Badge */}
-      <div className="flex items-center justify-between w-full">
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-orange-500/10 to-amber-500/5 border border-orange-500/20 flex items-center justify-center text-[10px] font-black text-orange-400 shrink-0">
+      <div className="flex w-full items-center justify-between">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-[11px] font-bold text-mist">
           {name.substring(0, 2).toUpperCase()}
         </div>
-        <span className={cn("text-[8px] font-extrabold px-2.5 py-0.5 rounded-full border uppercase tracking-wider shrink-0", getBadgeStyle())}>
+        <span className={cn("shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", getBadgeStyle())}>
           {getBadgeText()}
         </span>
       </div>
 
       {/* Title */}
-      <div className="mt-3 flex-1 flex flex-col justify-center">
-        <span className="text-xs font-bold text-white block truncate w-full" title={name}>
+      <div className="mt-3 flex flex-1 flex-col justify-center">
+        <span className="block w-full truncate text-xs font-semibold text-ink" title={name}>
           {name}
         </span>
-        <span className="text-[9px] text-muted-foreground/50 font-bold block mt-0.5 uppercase tracking-wider">
-          ATS Connector
+        <span className="mt-0.5 block text-[11px] font-medium text-faint">
+          ATS connector
         </span>
       </div>
 
       {/* Bottom Metrics */}
-      <div className="mt-3 pt-2.5 border-t border-white/5 flex items-center justify-between w-full">
+      <div className="mt-3 flex w-full items-center justify-between border-t border-line pt-2.5">
         {result && result.status === "done" ? (
-          <div className="space-y-0.5 min-w-0">
-            <div className="flex items-center gap-1 text-[10px] font-bold text-gray-200">
-              <span>{result.fetched} Scanned</span>
+          <div className="min-w-0 space-y-0.5">
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-ink">
+              <span>{result.fetched} scanned</span>
               {result.inserted > 0 && (
-                <span className="text-emerald-400 font-extrabold">+{result.inserted}</span>
+                <span className="font-bold text-ok">+{result.inserted}</span>
               )}
             </div>
             {result.speed !== undefined && result.speed !== null && result.speed > 0 && (
-              <span className="text-[9px] text-amber-400/80 block mt-0.5 font-bold">
+              <span className="mt-0.5 block text-[11px] font-medium text-faint">
                 Throughput: {result.speed} roles/s
               </span>
             )}
             {result.runtime_seconds !== undefined && result.runtime_seconds !== null && (
-              <span className="text-[9px] text-muted-foreground/50 block">
+              <span className="block text-[11px] text-faint">
                 Duration: {result.runtime_seconds}s
               </span>
             )}
           </div>
         ) : isCurrent ? (
           <div className="space-y-0.5">
-            <span className="text-[9px] font-bold text-orange-400/80 block uppercase tracking-wider animate-pulse">Running</span>
-            <span className="text-[10px] font-bold text-white flex items-center gap-1">
-              <Loader2 className="w-2.5 h-2.5 animate-spin text-orange-400 shrink-0" /> API Scan
+            <span className="block text-[11px] font-semibold text-action">Running</span>
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-ink">
+              <Loader2 className="h-2.5 w-2.5 shrink-0 animate-spin text-action" /> API scan
             </span>
           </div>
         ) : result?.circuit_breaker_state === "open" ? (
           <div className="space-y-0.5">
-            <span className="text-[9px] font-bold text-red-400 block uppercase tracking-wider">Breaker Open</span>
-            <span className="text-[10px] font-bold text-red-400/80">Tripped</span>
+            <span className="block text-[11px] font-semibold text-risk">Breaker open</span>
+            <span className="text-[11px] font-semibold text-risk">Tripped</span>
           </div>
         ) : (
-          <span className="text-[9px] font-semibold text-muted-foreground/40 uppercase tracking-wider">No Curation</span>
+          <span className="text-[11px] font-medium text-faint">No curation</span>
         )}
 
         {result?.status === "done" && result.circuit_breaker_state !== "open" && (
-          <div className="w-4.5 h-4.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
-            <Check className="w-2.5 h-2.5" />
+          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-ok/30 bg-ok/10 text-ok">
+            <Check className="h-2.5 w-2.5" />
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -259,47 +257,47 @@ export function ScraperPanel() {
   const progressPercent = totalCount > 0 ? (finishedCount / totalCount) * 100 : 0;
 
   return (
-    <div className="bg-[#0a080f]/40 border border-white/5 rounded-2xl overflow-hidden glass">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       {/* Header bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-6 py-5 gap-4">
+      <div className="flex flex-col justify-between gap-4 px-6 py-5 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <div className={cn(
-            "w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300 border border-white/5",
-            isRunning ? "bg-orange-500/20 text-orange-400" : "bg-white/5 text-muted-foreground"
+            "flex h-9 w-9 items-center justify-center rounded-xl border border-line transition-colors",
+            isRunning ? "bg-action/15 text-action" : "bg-raised text-faint"
           )}>
             {isRunning ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
+              <Loader2 className="h-5 w-5 animate-spin" />
             ) : justFinished ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              <CheckCircle2 className="h-5 w-5 text-ok" />
             ) : (
-              <Server className="w-5 h-5" />
+              <Server className="h-5 w-5" />
             )}
           </div>
           <div>
-            <h2 className="text-xs font-bold text-white flex items-center gap-2 uppercase tracking-wider">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
               {isRunning
-                ? "Indexing ATS Career Portals"
+                ? "Indexing career portals"
                 : justFinished
-                  ? `Scan Completed — ${totalNew} New Internships Indexed`
-                  : "ATS Curation Scraper Engine"}
+                  ? `Scan finished, ${totalNew} new internships indexed`
+                  : "Curation scraper"}
               {isRunning && (
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-action" />
               )}
             </h2>
-            <div className="flex items-center gap-3 text-[10px] text-muted-foreground mt-0.5 font-bold uppercase tracking-wider flex-wrap">
+            <div className="mt-0.5 flex flex-wrap items-center gap-3 text-xs font-medium text-faint">
               {lastRun && !isRunning && (
                 <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-orange-400/70" /> Last scan run {lastRun}
+                  <Clock className="h-3.5 w-3.5" /> Last scan run {lastRun}
                 </span>
               )}
               {isRunning && status?.current_connector && (
-                <span className="text-orange-400 animate-pulse font-extrabold">
+                <span className="font-semibold text-action">
                   Target: {status.current_connector}
                 </span>
               )}
               {isRunning && status?.eta_seconds !== undefined && status?.eta_seconds !== null && (
-                <span className="text-amber-400 font-extrabold flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-amber-400" /> ETA: ~{status.eta_seconds}s
+                <span className="flex items-center gap-1 font-semibold text-mist">
+                  <Clock className="h-3.5 w-3.5" /> ETA: ~{status.eta_seconds}s
                 </span>
               )}
             </div>
@@ -310,45 +308,42 @@ export function ScraperPanel() {
           {(isRunning || status?.progress?.length) ? (
             <button
               onClick={() => setExpanded((p) => !p)}
-              className="flex items-center gap-1 px-3 py-2 rounded-xl border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all text-xs font-bold text-muted-foreground hover:text-white"
+              aria-expanded={expanded}
+              className="flex items-center gap-1 rounded-xl border border-line bg-raised px-3 py-2 text-xs font-semibold text-mist transition-colors hover:border-line-strong hover:text-ink"
             >
-              Pipeline Status
-              {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              Pipeline status
+              {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             </button>
           ) : null}
           <button
             onClick={handleTrigger}
             disabled={isRunning || triggering}
             className={cn(
-              "flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300",
+              "flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors",
               isRunning || triggering
-                ? "bg-white/5 border border-white/5 text-muted-foreground cursor-not-allowed"
-                : "bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white shadow-lg shadow-orange-500/20"
+                ? "cursor-not-allowed border border-line bg-raised text-faint"
+                : "bg-action text-action-ink hover:bg-[#9CC2FF]"
             )}
           >
             {triggering ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Play className="w-3.5 h-3.5 fill-current" />
+              <Play className="h-3.5 w-3.5 fill-current" />
             )}
-            {isRunning ? "Running scan..." : "Start Scraper"}
+            {isRunning ? "Running scan..." : "Start scraper"}
           </button>
         </div>
       </div>
 
-      {/* Progress timeline bar & Packet movement layer */}
+      {/* Progress bar */}
       {isRunning && (
-        <div className="w-full h-1 bg-white/5 relative overflow-hidden">
+        <div className="relative h-1 w-full overflow-hidden bg-white/5">
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${progressPercent}%` }}
             transition={{ duration: 0.5, ease: "easeOut" }}
-            className="h-full bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500"
+            className="h-full bg-action"
           />
-          {/* Packet Flow Animation */}
-          <div className="absolute inset-0 pointer-events-none" style={{ background: "transparent" }}>
-            <div className="absolute top-0 bottom-0 w-8 bg-gradient-to-r from-transparent via-white/40 to-transparent" style={{ animation: "packet-move-right 1.8s infinite linear" }} />
-          </div>
         </div>
       )}
 
@@ -360,10 +355,10 @@ export function ScraperPanel() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="overflow-hidden border-t border-white/5"
+            className="overflow-hidden border-t border-line"
           >
-            <div className="px-6 py-5 space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            <div className="space-y-5 px-6 py-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {CONNECTOR_ORDER.map((name) => {
                   const shortName = name === "ManualSource" ? "ManualSource" : name;
                   const result = progressMap.get(shortName);
@@ -385,27 +380,27 @@ export function ScraperPanel() {
 
               {/* Run Metrics Summary footer */}
               {!isRunning && status?.progress?.length && (
-                <div className="pt-4 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-muted-foreground gap-4 font-bold uppercase tracking-wider">
+                <div className="flex flex-col gap-4 border-t border-line pt-4 text-xs font-medium text-mist sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="flex items-center gap-1.5">
-                      <Database className="w-4 h-4 text-orange-400/80" />
+                      <Database className="h-4 w-4 text-faint" />
                       Processed {status.last_fetched} openings
                     </span>
                     {status.total_speed !== undefined && status.total_speed !== null && status.total_speed > 0 && (
                       <span className="flex items-center gap-1.5">
-                        <Zap className="w-4 h-4 text-amber-400" />
-                        Scan Rate: {status.total_speed} j/s
+                        <Zap className="h-4 w-4 text-faint" />
+                        Scan rate: {status.total_speed} j/s
                       </span>
                     )}
                     {status.success_rate !== undefined && status.success_rate !== null && (
                       <span className="flex items-center gap-1.5">
-                        <Activity className="w-4 h-4 text-emerald-400" />
+                        <Activity className="h-4 w-4 text-ok" />
                         Reliability: {Math.round(status.success_rate * 100)}%
                       </span>
                     )}
                   </div>
-                  <span className={cn("px-3 py-1 rounded-xl text-[9px]", totalNew > 0 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-black" : "bg-white/5 border border-white/5 font-semibold")}>
-                    {totalNew > 0 ? `+${totalNew} new openings sync success` : "All career portal listings current"}
+                  <span className={cn("rounded-xl px-3 py-1 text-[11px]", totalNew > 0 ? "border border-ok/30 bg-ok/10 font-semibold text-ok" : "border border-line bg-raised")}>
+                    {totalNew > 0 ? `+${totalNew} new openings synced` : "All career portal listings current"}
                   </span>
                 </div>
               )}
@@ -421,9 +416,10 @@ export function ScraperPanel() {
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="flex items-center gap-2 mx-6 mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-bold"
+            role="alert"
+            className="mx-6 mb-4 flex items-center gap-2 rounded-xl border border-risk/30 bg-risk/10 px-4 py-3 text-xs font-semibold text-risk"
           >
-            <AlertCircle className="w-4 h-4 shrink-0" />
+            <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </motion.div>
         )}

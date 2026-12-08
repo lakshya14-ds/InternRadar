@@ -2,12 +2,12 @@ import { z } from "zod";
 
 const timestamp = z.string().datetime({ offset: true });
 export const workModes = /** @type {const} */ (["Remote", "Hybrid", "On-site"]);
-export const providerNames = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", weworkremotely: "We Work Remotely" };
+export const providerNames = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", weworkremotely: "We Work Remotely", "first-party": "First-party" };
 export const listingSchema = z.object({
   id: z.string().regex(/^[a-f0-9]{32}$/),
-  provider: z.enum(["greenhouse", "lever", "ashby", "weworkremotely"]),
+  provider: z.enum(["greenhouse", "lever", "ashby", "weworkremotely", "first-party"]),
   board: z.string().regex(/^[a-zA-Z0-9_-]+$/),
-  posting_id: z.string().regex(/^[a-fA-F0-9-]+$/),
+  posting_id: z.string().regex(/^[a-zA-Z0-9_-]+$/),
   title: z.string().min(1),
   employer: z.string().min(1),
   location: z.string().nullable(),
@@ -23,12 +23,13 @@ export const listingSchema = z.object({
   verification_status: z.enum(["verified", "unverified"]),
   application_status: z.enum(["open", "closed"]),
   final_destination: z.string().url(),
+  posting_url: z.string().url().nullish(),
   discovered_via: z.string().nullish(),
   attribution_url: z.string().url().nullish(),
   india_eligible: z.boolean().nullish(),
 });
 export const sourceSchema = z.object({
-  provider: z.enum(["greenhouse", "lever", "ashby", "weworkremotely"]),
+  provider: z.enum(["greenhouse", "lever", "ashby", "weworkremotely", "first-party"]),
   board: z.string(),
   employer: z.string(),
   checked_at: timestamp,
@@ -53,7 +54,28 @@ const allowedHosts = {
   ashby: ["jobs.ashbyhq.com"],
 };
 
+// Reviewed host rules for first-party boards. Keep in sync with
+// internradar-backend/app/connectors/public_boards.py.
+const firstPartyPostingHosts = { pratham: ["pratham.org", "www.pratham.org"] };
+const firstPartyApplyHosts = { pratham: ["docs.google.com", "forms.gle"] };
+
 function hasExactDestination(job) {
+  if (job.provider === "first-party") {
+    const apply = firstPartyApplyHosts[job.board] ?? [];
+    let final;
+    try {
+      final = new URL(job.final_destination);
+    } catch {
+      return false;
+    }
+    if (
+      final.protocol !== "https:" || final.username || final.password || final.port ||
+      !apply.includes(final.hostname)
+    ) return false;
+    return final.hostname === "docs.google.com"
+      ? /^\/forms\/d\/(?:e\/)?[a-zA-Z0-9_-]+\/viewform$/.test(final.pathname)
+      : /^\/[a-zA-Z0-9_-]+\/?$/.test(final.pathname);
+  }
   const hosts = allowedHosts[job.provider];
   if (!hosts) return false;
   const url = new URL(job.final_destination);
@@ -78,7 +100,22 @@ export const employerSnapshotSchema = snapshotSchema.superRefine((snapshot, ctx)
   const ids = new Set();
   for (const [index, job] of snapshot.listings.entries()) {
     if (ids.has(job.id) || !hasExactDestination(job) || Date.parse(job.last_verified_at) > Date.parse(snapshot.generated_at)) {
-      ctx.addIssue({ code: "custom", path: ["listings", index], message: "Duplicate ID, invalid verification timestamp, or incorrect ATS destination" });
+      ctx.addIssue({ code: "custom", path: ["listings", index], message: "Duplicate ID, invalid verification timestamp, or incorrect posting destination" });
+    }
+    if (job.provider === "first-party") {
+      const posting = firstPartyPostingHosts[job.board] ?? [];
+      let canonical = null;
+      try {
+        canonical = new URL(job.posting_url ?? "");
+      } catch {
+        canonical = null;
+      }
+      const slug = (canonical?.pathname ?? "").replace(/\/$/, "").split("/").pop();
+      if (!canonical || canonical.protocol !== "https:" || canonical.username || canonical.password || canonical.port ||
+          !posting.includes(canonical.hostname) || slug !== job.posting_id ||
+          !/^\/\d{4}\/\d{2}\/\d{2}\/[^/]+\/?$/.test(canonical.pathname)) {
+        ctx.addIssue({ code: "custom", path: ["listings", index], message: "First-party listings need their canonical posting link" });
+      }
     }
     ids.add(job.id);
   }

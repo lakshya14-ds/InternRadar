@@ -14,18 +14,40 @@ Students can browse `/internships` and open a shareable detail page without sign
 | Enterpret | Greenhouse | [Enterpret Careers](https://www.enterpret.com/careers) embeds the Greenhouse board with `for=enterpret`. | Daily |
 | HackerRank | Greenhouse | [HackerRank Careers](https://www.hackerrank.com/careers/home) loads the `hackerrank` board and links to its exact Greenhouse application pages. | Daily |
 | Wayground | Lever | [Wayground Careers](https://wayground.com/home/careers) links to its `Wayground` Lever board. | Daily |
+| Instawork | Greenhouse | [Instawork Careers](https://www.instawork.com/careers) sets its Greenhouse board token to `instawork`. | Daily |
+| Konovo | Greenhouse | [Konovo Careers](https://konovo.com/careers/) embeds the Greenhouse board with `for=konovo`. | Daily |
+| Zinnov | Greenhouse | [Zinnov Explore Opportunities](https://zinnov.com/careers/explore-opportunities/) links directly to its `zinnov` Greenhouse postings. | Daily |
+| Composio | Ashby | The Careers link on [Composio’s website](https://composio.dev/) points to its `composio` Ashby board. | Daily |
 
 The registry is in `internradar-backend/app/config/public_boards.json`. The snapshot records each board’s official URLs, most recent successful feed fetch, latest outcome and rejection counts. The Python command prints each accepted posting ID, HTTP status, final URL and verification evidence. Review source permissions and official ownership before adding another board.
 
-Boards that serve postings only from first-party URLs (Stripe, Databricks, Coinbase, Airbnb, Pinterest, MongoDB) stay out until a first-party verification check exists: their pages do not expose the same server-side application evidence the snapshot requires.
+## Reviewed first-party sources
+
+| Organization | Postings | Ownership evidence | Refresh cadence |
+| --- | --- | --- | --- |
+| Pratham Education Foundation | Pratham internship hub | The [Work with Us](https://www.pratham.org/get-involved/job-opportunities/) page links to the [internships hub](https://www.pratham.org/get-involved/internships/), whose Open Internships section lists each role. | Daily recheck |
+
+First-party records enter the snapshot only through manual review with
+recorded evidence. The scheduled refresh never creates them: it re-verifies
+known postings against the organizer hub and marks absent postings closed.
+Apply destinations stay limited to the reviewed hosts for that board, and each
+listing keeps its canonical posting link. Full method and per-source evidence
+are in `docs/source-expansion-audit.md`.
+
+Boards that serve postings only from first-party URLs without reviewed host
+rules (Stripe, Databricks, Coinbase, Airbnb, Pinterest, MongoDB) stay out:
+their pages do not expose the same server-side application evidence the
+snapshot requires.
 
 ## Discovery platforms
 
 - **We Work Remotely:** the refresh reads the documented public feed at `https://weworkremotely.com/remote-jobs.rss` (bounded size, 300-item cap, no DOCTYPE/entities) and matches explicit internship items to verified employer-board postings. Matches gain a “Discovered via We Work Remotely” credit; the feed never creates listings. RSS failures are inconclusive and leave existing data untouched. A rolling-feed dropout never closes a listing.
 - **Himalayas:** the Next.js server queries the official search endpoint with the documented `Intern` employment type, confirms each shown job with the single-job endpoint, and renders an attributed section with **Apply via Himalayas** links to the provider’s exact `applicationLink`. Data is cached server-side for one hour, honors 429 backoffs with a browse-link fallback, and never enters the snapshot, artifacts, downloads, feeds, or `JobPosting` markup. An optional free key goes in the server-only `HIMALAYAS_API_KEY` variable, never in browser code.
 - **HiringCafe, Wellfound, YC Jobs:** browse-only external links labeled **Browse on [platform]**. InternRadar makes no ingestion requests to these hosts and imports zero records from them.
+- **AICTE Internship Portal:** browse-only link to the official listings page. Individual postings are JS-rendered and Apply needs a student login, so nothing is imported.
+- **LFX Mentorship:** browse-only link to the official program directory. Terms are JS-rendered with per-program Apply controls, so nothing is imported until a term is verified in a browser.
 
-The **Location**, **Work mode**, and **Open to applicants in India** filters apply automatically and update the shareable URL. Use **Search** to submit a keyword on its own. The India checkbox uses explicit applicant-geography evidence, including Himalayas restrictions. Unknown applicant geography stays discoverable in the broader results. Work location and work mode are independent of applicant geography.
+Set a keyword, **Location**, **Work mode**, or **Open to applicants in India**, then choose **Search** to apply them together and update the shareable URL. The India checkbox uses explicit applicant-geography evidence, including Himalayas restrictions. Unknown applicant geography stays discoverable in the broader results. Work location and work mode are independent of applicant geography.
 
 ## Refresh and serve locally
 
@@ -118,7 +140,6 @@ Paytm remained the highest-yield India work-location source with nine internship
 
 ### Review queue
 
-- Instawork has public Greenhouse postings in Bengaluru. Ownership could be confirmed only in part from the accessible version of its careers page. A later request encountered an access challenge. Confirm the exact board token from the employer before enabling it.
 - PhonePe and Juspay remain under review. Confirm a supported feed or verify the first-party application route for an exact live posting before enabling ingestion.
 - Paytm Payments Services has a public Lever board. Confirm its connection from the employer’s careers site before enabling it.
 
@@ -133,3 +154,44 @@ Signed-out Chromium checks used isolated test data at 1280 × 850 and 375 × 812
 On 6 December 2026, the repository’s public Actions history showed one dependency-graph run. The two Preview deployment records were both from 9 July 2026 on earlier commits. There was no hosted evidence for either scheduled refresh at the same preview URL or for the rejected artifact test. Private Vercel project settings and logs were unavailable in this review.
 
 Before production activation, confirm the separate Vercel preview project and the snapshot artifact credentials and settings listed above. Use one preview URL for both refreshes, check the timestamp after each, and confirm a deliberately invalid artifact fails the new build while the prior preview still serves and enforces Apply expiry. Bring the resulting deployment and source audit to release review before configuring the production project for artifact builds and enabling the daily refresh. Provision a preview deploy hook only if automated preview deployments are desired.
+
+## Employer board expansion on 7 December 2026
+
+The shortlist was audited at 19:08 IST against the documented public feeds and exact application destinations. The four added boards use the existing daily refresh and require no paid service or new dependency.
+
+| Employer | Published postings checked | Internship candidates | Verified Apply links | India work location | Example verification |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Instawork | 53 | 8 | 8 | 8 | [4706444006](https://job-boards.greenhouse.io/instawork/jobs/4706444006), HTTP 200 with the matching job title and a visible application form. |
+| Konovo | 27 | 2 | 2 | 2 | [5473954008](https://job-boards.greenhouse.io/konovo/jobs/5473954008), HTTP 200 with the matching job title and a visible application form. |
+| Zinnov | 22 | 1 | 1 | 1 | [4412579009](https://job-boards.greenhouse.io/zinnov/jobs/4412579009), HTTP 200 with the matching job title and a visible application form. |
+| Composio | 31 | 3 | 3 | 1 | [cceb9883-7967-45a9-8e37-ed72cec3deff](https://jobs.ashbyhq.com/composio/cceb9883-7967-45a9-8e37-ed72cec3deff/application), HTTP 200 with matching posting identity in the provider-hosted application state. |
+
+Instawork's feed labeled four executive or associate jobs as `Intern` even though their titles and posting descriptions did not identify internships. The registry requires an internship title for that board. India applicant eligibility remained unknown for all 14 accepted listings, including the 12 with India work locations.
+
+The full refresh completed at 19:12 IST and reverified all 14 new applications. The workspace snapshot went from 52 to 66 open verified internships and from 12 to 24 with India work locations. Explicit India applicant eligibility stayed at zero, and unknown applicant geography rose from 52 to 66. The existing Paytm feed failed during the full refresh. Its nine previously verified listings were retained within their original 48-hour verification window.
+
+- Sarvam’s Ashby feed returned 47 postings and zero clear public internship candidates at the check.
+- Cloudflare’s Greenhouse feed yielded seven verified internship applications. Its India-located internship found during discovery did not appear in the current public feed, and the audit found no source-backed India work locations among the seven.
+- Sprinto and Paytm Payments Services could not be audited successfully through their Lever feeds. Their applications remain outside the snapshot pending a successful fetch and confirmed board ownership.
+
+Local checks passed for 157 backend tests, 26 frontend tests, TypeScript, both snapshot validators, and the production build. The local production server returned the exact audited destination from all 14 new Apply routes. Pyright was unavailable.
+
+## Source expansion on 8 December 2026
+
+Eight official sources were audited; the full record with ownership evidence
+and the review queue is in `docs/source-expansion-audit.md`. The first-party
+refresh now checks Pratham's official hub, full posting, and exact application
+form before updating verification. Its four reviewed records are available at
+their existing detail URLs, and their forms returned HTTP 401 signed out. They
+are excluded from the open feed. New source links appear in the audit for review.
+
+NITI Aayog, SURGE, ISRO, World Bank Pioneers, and OIST have reviewed rounds in
+the program catalog. LFX has an open-source program overview and an official
+directory link. AICTE remains a browse link. Programs use organizer announcements
+and seven-day verification expiry for open rounds. Check supporting sources for
+new rounds before adding them. The IIRS March and OIST Fall 2027 records show
+official information while their Apply availability requires confirmation.
+
+The workflow preserves first-party reviews before restoring its cache and merges
+them into the refresh inputs. The live schedule still depends on the repository
+variable and the preview handoff configuration described above.

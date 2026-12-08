@@ -11,11 +11,11 @@ export function SaveOpportunity({ item }: { item: TrackerItem }) {
   return (
     <>
       <button type="button" aria-pressed={saved} disabled={state !== "ready"}
-        className="rounded-lg border border-blue-400 px-4 py-2.5 text-sm font-semibold text-blue-200 hover:bg-blue-400/10 disabled:opacity-60"
+        className="rounded-lg border border-line bg-raised px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-line-strong disabled:opacity-60"
         onClick={() => change((current) => saveTrackerItem(current, item))}>
         {saved ? "Saved" : "Save"}
       </button>
-      {error ? <p role="alert" className="basis-full text-sm text-amber-200">{error}</p> : null}
+      {error ? <p role="alert" className="basis-full text-sm text-deadline">{error}</p> : null}
     </>
   );
 }

@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "InternRadar — Discover internships",
   description:
     "Browse internships in India and abroad from official employer job boards.",
+  icons: { icon: "/logo.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
