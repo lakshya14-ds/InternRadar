@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 import { locationSearchText } from "@/lib/location-filter";
 
 type Option = { label: string; value: string; aliases?: string[] };
@@ -44,8 +45,10 @@ export function LocationDropdown({ options, value }: { options: Option[]; value:
   }
 
   function choose(option: Option) {
-    setSelected(option.value);
     setOpen(false);
+    if (option.value === selected) return;
+    flushSync(() => setSelected(option.value));
+    locationField.current?.form?.requestSubmit();
   }
 
   function handleKey(event: KeyboardEvent<HTMLInputElement>) {

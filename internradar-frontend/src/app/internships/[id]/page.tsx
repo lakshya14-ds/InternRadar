@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { SaveOpportunity } from "@/components/tracker/SaveOpportunity";
+import { advertisedBatch } from "@/lib/internship-facts";
 import { internshipStatus, providerNames, publicDate, publicDeadline, publicLocation, readPublicSnapshot } from "@/lib/public-internships";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +45,7 @@ export default async function InternshipPage({ params }: Props) {
           <div><dt className="font-semibold text-ink">Source</dt><dd className="mt-0.5">{providerNames[job.provider]}</dd></div>
           <div><dt className="font-semibold text-ink">Link last checked</dt><dd className="mt-0.5 font-mono text-[13px]"><time className="whitespace-nowrap" dateTime={job.last_verified_at}>{publicDate(job.last_verified_at)}</time></dd></div>
           <div><dt className="font-semibold text-ink">Eligibility</dt><dd className="mt-0.5">{job.eligibility || "Eligibility not specified"}</dd></div>
+          <div><dt className="font-semibold text-ink">Batch</dt><dd className="mt-0.5">{advertisedBatch(job.eligibility) ?? "Not specified"}</dd></div>
           {job.posted_at ? <div><dt className="font-semibold text-ink">Posted</dt><dd className="mt-0.5"><time dateTime={job.posted_at}>{publicDate(job.posted_at)}</time></dd></div> : null}
           {job.stipend ? <div><dt className="font-semibold text-ink">Stipend</dt><dd className="mt-0.5">{job.stipend}</dd></div> : null}
           {job.compensation ? <div><dt className="font-semibold text-ink">Compensation</dt><dd className="mt-0.5">{job.compensation}</dd></div> : null}

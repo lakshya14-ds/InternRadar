@@ -20,6 +20,7 @@ export interface HimalayasJob {
   title: string;
   company: string;
   excerpt: string | null;
+  pay: string | null;
   employmentType: string;
   applicationLink: string;
   /** Country names where applicants must be based. Empty means worldwide. Null means the field was missing. */
@@ -78,6 +79,33 @@ function cleanRestrictions(value: unknown): string[] | null | undefined {
   return countries;
 }
 
+const payPeriods = new Map([
+  ["hourly", "per hour"],
+  ["weekly", "per week"],
+  ["fortnightly", "per fortnight"],
+  ["monthly", "per month"],
+  ["annual", "per year"],
+]);
+const salaryNumber = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 6 });
+
+function salaryAmount(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function salaryLabel(job: Record<string, unknown>): string | null {
+  const minimum = salaryAmount(job.minSalary);
+  const maximum = salaryAmount(job.maxSalary);
+  const currency = job.currency;
+  const period = payPeriods.get(String(job.salaryPeriod ?? "annual"));
+  if (typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency) || !period) return null;
+  if (minimum === null) return maximum === null ? null : `Up to ${currency} ${salaryNumber.format(maximum)} ${period}`;
+  if (maximum === null) return `From ${currency} ${salaryNumber.format(minimum)} ${period}`;
+  if (minimum > maximum) return null;
+  const low = salaryNumber.format(minimum);
+  const amount = minimum === maximum ? low : `${low}–${salaryNumber.format(maximum)}`;
+  return `${currency} ${amount} ${period}`;
+}
+
 /** Validate one raw API job. Returns null for anything unusable or expired. */
 export function mapHimalayasJob(raw: unknown, now: number): HimalayasJob | null {
   if (!raw || typeof raw !== "object") return null;
@@ -97,6 +125,7 @@ export function mapHimalayasJob(raw: unknown, now: number): HimalayasJob | null 
     title,
     company,
     excerpt: cleanText(job.excerpt, 280),
+    pay: salaryLabel(job),
     employmentType: "Intern",
     applicationLink,
     locationRestrictions: restrictions,

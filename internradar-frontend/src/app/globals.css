@@ -242,23 +242,6 @@
     border: 1px solid #e6effc29;
     background: #142031f0;
   }
-  .discovery-result-link {
-    transition: color 150ms ease;
-  }
-  .discovery-result-link::after {
-    position: absolute;
-    inset: 0;
-    content: "";
-    border-radius: 0.75rem;
-  }
-  .discovery-result-link:focus-visible::after {
-    outline: 2px solid #82b4ff;
-    outline-offset: 2px;
-  }
-  .discovery-result:has(.discovery-result-link:hover) {
-    border-color: #cfe6ff66;
-    background: #1a283b;
-  }
   .discovery-field {
     border: 1px solid #a7c7e570;
     background: #0b1727d9;

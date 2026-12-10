@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check, ChevronDown, X } from "lucide-react";
+import { InternshipFacts } from "@/components/internships/InternshipFacts";
 import { LocationDropdown } from "@/components/internships/LocationDropdown";
 import { InternshipFilters } from "@/components/internships/InternshipFilters";
-import { locationParts } from "@/lib/location-filter";
+import { advertisedBatch, advertisedPay } from "@/lib/internship-facts";
+import { buildLocationIndex, locationParts, splitListingLocations } from "@/lib/location-filter";
 import { internshipStatus, isIndiaEligible, providerNames, publicDate, publicDeadline, publicLocation, readPublicSnapshot, workModes } from "@/lib/public-internships";
 import type { PublicInternship } from "@/lib/public-internships";
 import { HIMALAYAS_BROWSE_URL, HIMALAYAS_CREDIT_URL, eligibilityLabel, fetchHimalayasSection, openEmployerKeySet, openToIndia } from "@/lib/himalayas";
@@ -24,8 +26,8 @@ function searchValue(params: SearchParams, key: string, maxLength = 100): string
 }
 
 function listingLocations(job: PublicInternship): string[] {
-  const places = job.location?.split(/;|\s+[•/|]\s+/).map((place) => place.trim()).filter(Boolean);
-  if (places?.length) return places;
+  const places = job.location ? splitListingLocations(job.location) : [];
+  if (places.length) return places;
   return job.country ? [publicLocation(job)] : [];
 }
 
@@ -50,31 +52,21 @@ export default async function InternshipsPage({ searchParams }: { searchParams: 
   const indiaOnly = searchValue(params, "india") === "1";
   const now = Date.now();
   const open = snapshot?.listings.filter((job) => internshipStatus(job, now) === "open") ?? [];
-  const places = new Map<string, { label: string; aliases: Set<string> }>();
   const locatedJobs = open.map((job) => ({
     job,
-    locations: listingLocations(job).map((location) => {
-      const { label, alias } = locationParts(location);
-      const key = label.toLowerCase();
-      if (key && key !== "remote") {
-        const place = places.get(key) ?? { label, aliases: new Set<string>() };
-        place.aliases.add(alias);
-        places.set(key, place);
-      }
-      return key;
-    }),
+    locations: listingLocations(job).map((place) => locationParts(place, job.country)),
   }));
-  const selectedKey = locationParts(location).label.toLowerCase();
-  const selectedPlace = places.get(selectedKey);
-  const remoteOnly = location.toLowerCase() === "remote";
+  const locationIndex = buildLocationIndex(locatedJobs.flatMap(({ locations }) => locations));
+  const requestedLocation = locationParts(location);
+  const selectedPlace = locationIndex.resolve(requestedLocation);
+  const remoteOnly = requestedLocation.cityKey === "remote";
+  const locationValue = remoteOnly ? "Remote" : selectedPlace?.label ?? location;
   const locationOptions = [
     { value: "", label: "All locations" },
     { value: "Remote", label: "Remote" },
     ...(location && !selectedPlace && !remoteOnly ? [{ value: location, label: location }] : []),
-    ...[...places.values()].sort((a, b) => a.label.localeCompare(b.label))
-      .map(({ label, aliases }) => ({ label, value: label, aliases: [...aliases] })),
+    ...locationIndex.options.map(({ label, aliases }) => ({ label, value: label, aliases })),
   ];
-  const locationValue = remoteOnly ? "Remote" : selectedPlace?.label ?? location;
   const lastSuccess = snapshot?.sources?.reduce<string | null>((latest, source) => {
     const checked = source.last_success_at;
     return source.provider !== "weworkremotely" && checked && (!latest || Date.parse(checked) > Date.parse(latest)) ? checked : latest;
@@ -82,9 +74,9 @@ export default async function InternshipsPage({ searchParams }: { searchParams: 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = locatedJobs.filter(({ job, locations }) => {
     const locationMatches = !location || (remoteOnly
-      ? job.work_mode === "Remote" || locations.includes("remote")
+      ? job.work_mode === "Remote" || locations.some((place) => place.cityKey === "remote")
       : selectedPlace
-        ? locations.includes(selectedKey)
+        ? locations.some((place) => locationIndex.resolve(place)?.key === selectedPlace.key)
         : publicLocation(job).toLowerCase().includes(location.toLowerCase()));
     return matchesWords(job, words) &&
       locationMatches &&
@@ -93,7 +85,7 @@ export default async function InternshipsPage({ searchParams }: { searchParams: 
   }).map(({ job }) => job).sort((a, b) => Date.parse(b.last_verified_at) - Date.parse(a.last_verified_at) ||
     a.title.localeCompare(b.title));
 
-  const showRemote = (!mode || mode === "Remote") && (!location || "remote".includes(location.toLowerCase()));
+  const showRemote = (!mode || mode === "Remote") && (!location || remoteOnly || "remote".includes(location.toLowerCase()));
   const activeCriteria = [
     ...(query ? [{ key: "q", label: `“${query}”` }] : []),
     ...(location ? [{ key: "location", label: locationValue }] : []),
@@ -165,27 +157,38 @@ export default async function InternshipsPage({ searchParams }: { searchParams: 
               </div>
               <ul className="grid gap-3 md:grid-cols-2 md:gap-4" aria-label="Employer internship results">
                 {matches.map((job) => (
-                  <li key={job.id} className="discovery-result relative flex min-w-0 flex-col rounded-xl p-4 md:p-5">
-                    <h3 className="break-words pr-7 text-lg font-semibold leading-snug">
-                      <Link href={`/internships/${job.id}`} prefetch={false} className="discovery-result-link text-ink hover:text-action">
+                  <li key={job.id} className="discovery-result flex min-w-0 flex-col rounded-xl p-4 transition-colors hover:border-[#cfe6ff66] focus-within:border-[#cfe6ff66] md:p-5">
+                    <h3 className="mb-3 break-words text-lg font-semibold leading-snug">
+                      <Link href={`/internships/${job.id}`} prefetch={false} className="rounded-sm text-ink underline-offset-4 transition-colors hover:text-action hover:underline">
                         {job.title}
-                        <ArrowRight aria-hidden="true" strokeWidth={1.5} className="absolute right-4 top-5 size-4 text-mist md:right-5 md:top-6" />
                       </Link>
                     </h3>
-                    <p className="mt-1 break-words text-sm font-medium text-ink">{job.employer}</p>
+                    <InternshipFacts
+                      company={job.employer}
+                      location={publicLocation(job)}
+                      workMode={job.work_mode}
+                      pay={advertisedPay(job.stipend, job.compensation)}
+                      batch={advertisedBatch(job.eligibility)}
+                    />
                     <div className="mt-3 space-y-1 break-words pb-3 text-sm leading-snug text-mist">
-                      <p>{publicLocation(job)}{job.work_mode ? <><span aria-hidden="true"> · </span>{job.work_mode}</> : null}</p>
                       <p>{job.eligibility || (isIndiaEligible(job) ? "Open to applicants in India" : "Eligibility not specified")}</p>
-                      {job.stipend ? <p>{job.stipend}</p> : null}
-                      {job.compensation ? <p>{job.compensation}</p> : null}
                       {job.deadline ? <p className="font-medium text-deadline">Apply by <time dateTime={job.deadline_date || job.deadline}>{publicDeadline(job.deadline, job.deadline_date)}</time></p> : null}
                       {job.discovered_via === "weworkremotely" && job.attribution_url ? (
-                        <p>Discovered via <a href={job.attribution_url} target="_blank" rel="noopener noreferrer" className="relative z-10 text-action underline underline-offset-4">We Work Remotely</a></p>
+                        <p>Discovered via <a href={job.attribution_url} target="_blank" rel="noopener noreferrer" className="text-action underline underline-offset-4">We Work Remotely</a></p>
                       ) : null}
                     </div>
-                    <div className="mt-auto flex items-start gap-2 border-t border-white/10 pt-3 text-xs leading-relaxed text-mist">
-                      <Check aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0" />
-                      <p>Link checked <time className="tabular-nums" dateTime={job.last_verified_at}>{publicDate(job.last_verified_at)}</time> <span aria-hidden="true">·</span> {providerNames[job.provider]}</p>
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-white/10 pt-3">
+                      <div className="flex min-w-0 flex-[1_1_10rem] items-start gap-1.5 text-xs leading-relaxed text-mist">
+                        <Check aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0 text-[#a9e7ce]" />
+                        <p>Link checked <time className="tabular-nums" dateTime={job.last_verified_at}>{publicDate(job.last_verified_at)}</time> <span aria-hidden="true">·</span> {providerNames[job.provider]}</p>
+                      </div>
+                      <a
+                        href={`/internships/${job.id}/apply`}
+                        aria-label={`Apply for ${job.title} at ${job.employer}`}
+                        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-[#98e6d3]/25 bg-[#98e6d3]/10 px-3 text-sm font-semibold text-[#b6eddb] transition-colors hover:bg-[#98e6d3]/20"
+                      >
+                        Apply <ArrowUpRight aria-hidden="true" strokeWidth={1.75} className="size-4" />
+                      </a>
                     </div>
                   </li>
                 ))}
@@ -296,7 +299,7 @@ async function HimalayasResults({ employerKeys, words, indiaOnly }: {
               {himalayasMatches.map((job) => (
                 <li key={job.key} className="discovery-result flex min-w-0 flex-col gap-2 break-words rounded-xl p-4 md:p-5">
                   <h3 className="text-lg font-semibold leading-snug text-ink">{job.title}</h3>
-                  <p className="text-sm text-mist">{job.company} <span aria-hidden="true">·</span> Remote</p>
+                  <InternshipFacts company={job.company} location="Remote" pay={job.pay} batch={advertisedBatch(job.excerpt)} />
                   {job.excerpt ? <p className="text-sm leading-relaxed text-mist">{job.excerpt}</p> : null}
                   <p className="text-sm text-mist">{eligibilityLabel(job)}</p>
                   <p className="mt-auto border-t border-white/10 pt-2">

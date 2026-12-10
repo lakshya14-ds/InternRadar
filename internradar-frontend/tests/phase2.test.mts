@@ -78,6 +78,16 @@ test("worldwide, restricted, and missing eligibility stay distinct", () => {
   assert.equal(eligibilityLabel(usOnly), "Open to applicants in United States");
 });
 
+test("Himalayas pay keeps the provider's amount, currency, and period", () => {
+  const job = (overrides: Record<string, unknown>) => mapHimalayasJob(rawJob(overrides), NOW);
+  assert.equal(job({})?.pay, null);
+  assert.equal(job({ minSalary: 15000, maxSalary: 21000, currency: "INR", salaryPeriod: "monthly" })?.pay, "INR 15,000–21,000 per month");
+  assert.equal(job({ maxSalary: 35, currency: "USD", salaryPeriod: "hourly" })?.pay, "Up to USD 35 per hour");
+  assert.equal(job({ minSalary: 30, maxSalary: 30, currency: "USD", salaryPeriod: "hourly" })?.pay, "USD 30 per hour");
+  assert.equal(job({ minSalary: 35, maxSalary: 20, currency: "USD" })?.pay, null);
+  assert.equal(job({ minSalary: 35 })?.pay, null);
+});
+
 test("employer-feed duplicates are suppressed from the Himalayas section", () => {
   const keys = openEmployerKeySet([{ employer: "Acme", title: "Software Intern" }]);
   const dupe = mapHimalayasJob(rawJob(), NOW) as HimalayasJob;
@@ -102,7 +112,7 @@ test("Himalayas display objects carry no export or markup fields", () => {
   const job = mapHimalayasJob(rawJob(), NOW) as unknown as Record<string, unknown>;
   assert.deepEqual(Object.keys(job).sort(), [
     "applicationLink", "company", "employmentType", "excerpt", "expiresAt",
-    "key", "locationRestrictions", "publishedAt", "title",
+    "key", "locationRestrictions", "pay", "publishedAt", "title",
   ].sort());
   assert.ok(!("description" in job || "guid" in job || "companyLogo" in job));
 });
